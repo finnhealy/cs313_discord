@@ -21,10 +21,13 @@ public class EchoClient {
                 if (stdIn.ready()) {  // Only take user input if available
                     userInput = stdIn.readLine();
                     if (userInput != null) {
-                        if(userInput == "exit"){
-
-                        }
                         out.println(userInput);
+                        if(userInput.equals("exit")){
+                            in.close();
+                            out.close();
+                            echoSocket.close();
+                            System.exit(0);
+                        }
                     }
                 }
             }

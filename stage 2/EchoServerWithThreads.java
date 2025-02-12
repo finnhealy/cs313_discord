@@ -34,6 +34,11 @@ public class EchoServerWithThreads {
                             if (in.ready()) {  // Only read if there's something available
                                 String input = in.readLine();
                                 System.out.println("[MESSAGE RECIEVED:] " + input);
+                                if (input.equals("exit")){
+                                    clients.remove(clientID);
+                                    break;
+
+                                }
                                 clients.forEach((id, writer) -> {
                                     if (! id.equals(clientID)){
                                         writer.println(input);
