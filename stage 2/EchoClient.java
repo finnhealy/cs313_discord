@@ -21,15 +21,13 @@ public class EchoClient {
                 if (stdIn.ready()) {  // Only take user input if available
                     userInput = stdIn.readLine();
                     if (userInput != null) {
+                        if(userInput == "exit"){
+
+                        }
                         out.println(userInput);
                     }
                 }
             }
-            /*while((UserInput = stdIn.readLine()) != null){
-                out.println(UserInput);
-                System.out.println(in.readLine());
-
-            }*/
 
         }catch(UnknownHostException uhe){
             System.err.println("Unkown Host: " + hostName);
