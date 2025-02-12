@@ -5,12 +5,14 @@ import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.UUID;
 
 public class EchoServerWithThreads {
     public static void main(String[] args) {
         int portNumber = Integer.parseInt(args[0]);
-        ArrayList<PrintWriter> printwriters = new ArrayList<PrintWriter>(); // Create an ArrayList object
-        ArrayList<Integer> clients = new ArrayList<Integer>(); // Create an ArrayList object
+        LinkedHashMap<String, PrintWriter> clients = new LinkedHashMap<String, PrintWriter>();
         try{
 
             ServerSocket serverSocket = new ServerSocket(portNumber);
@@ -19,20 +21,12 @@ public class EchoServerWithThreads {
             while (true){
                 Socket clientSocket = serverSocket.accept();
                 Thread t = new Thread(() -> {
-                    System.out.println("[SYSTEM]: New client connection");
                     try{
-                        int clientID;
+                        String clientID = UUID.randomUUID().toString();;
+                        System.out.println("[SYSTEM]: New client ID: " + clientID);
                         // possibly use a lock here bro
-                        if (clients.isEmpty()){
-                            clientID = 0;
-                            clients.add(clientID);
-                            printwriters.add(new PrintWriter(clientSocket.getOutputStream(), true));
-                        }else{
-                            clientID = clients.getLast() + 1;
-                            clients.add(clientID);
-                            printwriters.add(new PrintWriter(clientSocket.getOutputStream(), true));
-                        }
-                        printwriters.getLast().println("your client id is" + clientID);
+                        clients.put(clientID, new PrintWriter(clientSocket.getOutputStream(), true));
+                        clients.get(clientID).println("your client id is" + clientID);
                         // close lock here maybe
 
                         BufferedReader in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
@@ -40,13 +34,11 @@ public class EchoServerWithThreads {
                             if (in.ready()) {  // Only read if there's something available
                                 String input = in.readLine();
                                 System.out.println("[MESSAGE RECIEVED:] " + input);
-                                int i = 0;
-                                while (i < printwriters.size()) {
-                                    if (i != clientID){
-                                        printwriters.get(i).println(input);
+                                clients.forEach((id, writer) -> {
+                                    if (! id.equals(clientID)){
+                                        writer.println(input);
                                     }
-                                    i++;
-                                }
+                                });
                             }
                         }
                     }catch(IOException e){
