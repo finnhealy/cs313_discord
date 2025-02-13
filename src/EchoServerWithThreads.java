@@ -1,4 +1,3 @@
-package src;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -25,10 +24,9 @@ public class EchoServerWithThreads {
                     try{
                         String clientID = UUID.randomUUID().toString(); // used to give a random id to each client
                         System.out.println("[SYSTEM]: New client ID: " + clientID);
-                        synchronized (clients) {
-                            clients.put(clientID, new PrintWriter(clientSocket.getOutputStream(), true)); // creates a new printwriter for the client and adds a new entry to the hashmap
-                            clients.get(clientID).println("your client id is" + clientID); // prints client id to the client
-                        }
+                        clients.put(clientID, new PrintWriter(clientSocket.getOutputStream(), true)); // creates a new printwriter for the client and adds a new entry to the hashmap
+                        clients.get(clientID).println("your client id is" + clientID); // prints client id to the client
+
                         BufferedReader in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream())); // used to get the input from each client
                         while (true){
                             if (in.ready()) {  // Only read if there's something available
@@ -36,9 +34,7 @@ public class EchoServerWithThreads {
                                 System.out.println("[MESSAGE RECIEVED:] " + input);
                                 if (input.equals("exit")){ // if they exit, remove client from hashmap and break, essentially ending the thread. 'finally' statement may be needed later to close resources?
                                     in.close();
-                                    synchronized (clients) {
-                                        clients.remove(clientID);
-                                    }
+                                    clients.remove(clientID);
                                     break;
 
                                 }
