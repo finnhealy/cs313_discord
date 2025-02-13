@@ -1,28 +1,30 @@
+package src;
+
 import java.net.*;
 import java.io.*;
 public class EchoClient {
-    public static void main(String[] args) {
-        String hostName = args[0];
+    public static void main(String[] args) { // basic client program - mainly unchanged from stage 1
+        String hostName = args[0]; // first command line arguement is hostname, second is portnumber
         int portNumber = Integer.parseInt(args[1]);
 
         try{
-            Socket echoSocket = new Socket(hostName, portNumber);
+            Socket echoSocket = new Socket(hostName, portNumber); // connects to server
             System.out.println("[SYSTEM]: Connected to " + hostName + ":" + portNumber);
-            PrintWriter out = new PrintWriter(echoSocket.getOutputStream(), true);
-            BufferedReader in = new BufferedReader(new InputStreamReader(echoSocket.getInputStream()));
-            BufferedReader stdIn = new BufferedReader(new InputStreamReader(System.in));
+            PrintWriter out = new PrintWriter(echoSocket.getOutputStream(), true); // used to print to server
+            BufferedReader in = new BufferedReader(new InputStreamReader(echoSocket.getInputStream())); // used to get input from server
+            BufferedReader stdIn = new BufferedReader(new InputStreamReader(System.in)); // takes input in from user
 
             String userInput;
 
             while (true){
-                if (in.ready()) {  // Only read if there's something available
+                if (in.ready()) {  // Only read from server if there's something available
                     System.out.println("[MESSAGE RECIEVED:] " + in.readLine());
                 }
                 if (stdIn.ready()) {  // Only take user input if available
-                    userInput = stdIn.readLine();
+                    userInput = stdIn.readLine(); // takes input from user
                     if (userInput != null) {
-                        out.println(userInput);
-                        if(userInput.equals("exit")){
+                        out.println(userInput); // prints it to server
+                        if(userInput.equals("exit")){ // if user types in exit, close all connections and end the program
                             in.close();
                             out.close();
                             echoSocket.close();

@@ -1,3 +1,5 @@
+package src;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -11,35 +13,34 @@ import java.util.UUID;
 
 public class EchoServerWithThreads {
     public static void main(String[] args) {
-        int portNumber = Integer.parseInt(args[0]);
+        int portNumber = Integer.parseInt(args[0]); // only command line arguement is portnumber
         LinkedHashMap<String, PrintWriter> clients = new LinkedHashMap<String, PrintWriter>();
+        // this hashmap stores an id for each client and the printwriter to write to that client: {ID : Printwriter}
         try{
 
-            ServerSocket serverSocket = new ServerSocket(portNumber);
+            ServerSocket serverSocket = new ServerSocket(portNumber); // starts a server on portnumber inputted
             System.out.println("[SYSTEM]: Connected to port" + portNumber);
 
             while (true){
-                Socket clientSocket = serverSocket.accept();
-                Thread t = new Thread(() -> {
+                Socket clientSocket = serverSocket.accept(); // this waits for each new client and continously accepts them
+                Thread t = new Thread(() -> { // starts a thread for each client
                     try{
-                        String clientID = UUID.randomUUID().toString();;
+                        String clientID = UUID.randomUUID().toString(); // used to give a random id to each client
                         System.out.println("[SYSTEM]: New client ID: " + clientID);
-                        // possibly use a lock here bro
-                        clients.put(clientID, new PrintWriter(clientSocket.getOutputStream(), true));
-                        clients.get(clientID).println("your client id is" + clientID);
-                        // close lock here maybe
-
-                        BufferedReader in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+                        clients.put(clientID, new PrintWriter(clientSocket.getOutputStream(), true)); // creates a new printwriter for the client and adds a new entry to the hashmap
+                        clients.get(clientID).println("your client id is" + clientID); // prints client id to the client
+                        BufferedReader in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream())); // used to get the input from each client
                         while (true){
                             if (in.ready()) {  // Only read if there's something available
                                 String input = in.readLine();
                                 System.out.println("[MESSAGE RECIEVED:] " + input);
-                                if (input.equals("exit")){
+                                if (input.equals("exit")){ // if they exit, remove client from hashmap and break, essentially ending the thread. 'finally' statement may be needed later to close resources?
+                                    in.close();
                                     clients.remove(clientID);
                                     break;
 
                                 }
-                                clients.forEach((id, writer) -> {
+                                clients.forEach((id, writer) -> { // prints the input from this client to every single client that doesnt have our client's ID
                                     if (! id.equals(clientID)){
                                         writer.println(input);
                                     }
