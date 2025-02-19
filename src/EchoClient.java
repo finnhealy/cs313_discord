@@ -14,9 +14,13 @@ public class EchoClient {
             BufferedReader stdIn = new BufferedReader(new InputStreamReader(System.in)); // takes input in from user
 
             String userInput;
-            System.out.println("pleas enter your desired username");
+            System.out.println("please enter your desired username");
             String userID = stdIn.readLine();
             out.println(userID);
+            System.out.println("Please enter a number 1-5 to choose your chatroom");
+            String chatroom = stdIn.readLine();
+            out.println(chatroom);
+
             while (true){
                 if (in.ready()) {  // Only read from server if there's something available
                     System.out.println(in.readLine());

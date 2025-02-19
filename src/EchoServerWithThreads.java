@@ -15,6 +15,10 @@ public class EchoServerWithThreads {
         int portNumber = Integer.parseInt(args[0]); // only command line arguement is portnumber
         ConcurrentHashMap<String, PrintWriter> clientWriters = new ConcurrentHashMap<String, PrintWriter>(); // concurrent hash map synchronizes writes but allows multiple reads at once
         HashMap<String, ArrayList<String>> clients = new HashMap<String, ArrayList<String>>();
+        ArrayList<ArrayList<String>> chatrooms = new ArrayList<>();
+        for (int i = 0;i<5;i++){
+            chatrooms.add(new ArrayList<String>());
+        }
         // this hashmap stores an id for each client and the printwriter to write to that client: {ID : Printwriter}
         try{
 
@@ -35,26 +39,26 @@ public class EchoServerWithThreads {
                             out.println("Welcome back: " + clientID);
                         }
                         clientWriters.put(clientID, out); // creates a new printwriter for the client and adds a new entry to the hashmap
-
-
-                        System.out.println("User registered: " + clientID);
+                        int chatroom = Integer.parseInt(in.readLine()) - 1;
+                        chatrooms.get(chatroom).add(clientID);
                         while (true){
                             if (in.ready()) {  // Only read if there's something available
                                 String input = in.readLine();
-                                System.out.println("[MESSAGE RECIEVED:] " + input);
+                                System.out.println(input);
                                 if (input.equals("exit")){ // if they exit, remove client from hashmap and break, essentially ending the thread. 'finally' statement may be needed later to close resources?
                                     in.close();
                                     clientWriters.remove(clientID);
                                     break;
 
-                                }if(input.contains("finn: debug")){
+                                }if(input.contains("debug")){
                                     System.out.println("Client Length:" + clients.size());
                                     System.out.println("ClientWriters Length:" + clientWriters.size());
+                                    System.out.println(chatrooms);
                                 }
-                                clientWriters.forEach((id, writer) -> { // prints the input from this client to every single client that doesnt have our client's ID
-                                    if (! id.equals(clientID)){
-                                        writer.println(input);
-                                    }
+                                chatrooms.get(chatroom).forEach(client -> {
+                                    if(! client.equals(clientID)){
+                                        clientWriters.get(client).println(input);}
+
                                 });
                             }
                         }
