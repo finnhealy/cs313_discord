@@ -22,11 +22,19 @@ public class EchoServerWithThreads {
                 Socket clientSocket = serverSocket.accept(); // this waits for each new client and continously accepts them
                 Thread t = new Thread(() -> { // starts a thread for each client
                     try{
+                        Boolean registered = false;
                         PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true);
                         BufferedReader in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream())); // used to get the input from each client
                         String clientID = in.readLine();
+                        if (! clients.containsKey(clientID)){
+                            out.println("new client id created: " + clientID);
+                        }else{
+                            out.println("Welcome back: " + clientID);
+                        }
                         clients.put(clientID, out); // creates a new printwriter for the client and adds a new entry to the hashmap
-                        out.println("User registered: " + clientID);
+
+
+                        System.out.println("User registered: " + clientID);
                         while (true){
                             if (in.ready()) {  // Only read if there's something available
                                 String input = in.readLine();
@@ -38,8 +46,9 @@ public class EchoServerWithThreads {
 
                                 }
                                 System.out.println(clients);
+                                String finalClientID = clientID;
                                 clients.forEach((id, writer) -> { // prints the input from this client to every single client that doesnt have our client's ID
-                                    if (! id.equals(clientID)){
+                                    if (! id.equals(finalClientID)){
                                         writer.println(input);
                                         System.out.println("printing to" + id);
                                     }
