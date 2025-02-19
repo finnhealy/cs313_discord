@@ -5,6 +5,7 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.HashMap;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -17,17 +18,15 @@ public class EchoServerWithThreads {
 
             ServerSocket serverSocket = new ServerSocket(portNumber); // starts a server on portnumber inputted
             System.out.println("[SYSTEM]: Connected to port" + portNumber);
-
             while (true){
                 Socket clientSocket = serverSocket.accept(); // this waits for each new client and continously accepts them
                 Thread t = new Thread(() -> { // starts a thread for each client
                     try{
-                        String clientID = UUID.randomUUID().toString(); // used to give a random id to each client
-                        System.out.println("[SYSTEM]: New client ID: " + clientID);
-                        clients.put(clientID, new PrintWriter(clientSocket.getOutputStream(), true)); // creates a new printwriter for the client and adds a new entry to the hashmap
-                        clients.get(clientID).println("your client id is" + clientID); // prints client id to the client
-
+                        PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true);
                         BufferedReader in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream())); // used to get the input from each client
+                        String clientID = in.readLine();
+                        clients.put(clientID, out); // creates a new printwriter for the client and adds a new entry to the hashmap
+                        out.println("User registered: " + clientID);
                         while (true){
                             if (in.ready()) {  // Only read if there's something available
                                 String input = in.readLine();
@@ -38,9 +37,11 @@ public class EchoServerWithThreads {
                                     break;
 
                                 }
+                                System.out.println(clients);
                                 clients.forEach((id, writer) -> { // prints the input from this client to every single client that doesnt have our client's ID
                                     if (! id.equals(clientID)){
                                         writer.println(input);
+                                        System.out.println("printing to" + id);
                                     }
                                 });
                             }

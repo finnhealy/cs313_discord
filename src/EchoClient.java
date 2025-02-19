@@ -14,15 +14,17 @@ public class EchoClient {
             BufferedReader stdIn = new BufferedReader(new InputStreamReader(System.in)); // takes input in from user
 
             String userInput;
-
+            System.out.println("pleas enter your desired username");
+            String userID = stdIn.readLine();
+            out.println(userID);
             while (true){
                 if (in.ready()) {  // Only read from server if there's something available
-                    System.out.println("[MESSAGE RECIEVED:] " + in.readLine());
+                    System.out.println(in.readLine());
                 }
                 if (stdIn.ready()) {  // Only take user input if available
                     userInput = stdIn.readLine(); // takes input from user
                     if (userInput != null) {
-                        out.println(userInput); // prints it to server
+                        out.println(userID + ": " + userInput); // prints it to server
                         if(userInput.equals("exit")){ // if user types in exit, close all connections and end the program
                             in.close();
                             out.close();
