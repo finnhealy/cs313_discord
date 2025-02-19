@@ -5,6 +5,7 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -12,7 +13,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class EchoServerWithThreads {
     public static void main(String[] args) {
         int portNumber = Integer.parseInt(args[0]); // only command line arguement is portnumber
-        ConcurrentHashMap<String, PrintWriter> clients = new ConcurrentHashMap<String, PrintWriter>(); // concurrent hash map synchronizes writes but allows multiple reads at once
+        ConcurrentHashMap<String, PrintWriter> clientWriters = new ConcurrentHashMap<String, PrintWriter>(); // concurrent hash map synchronizes writes but allows multiple reads at once
+        HashMap<String, ArrayList<String>> clients = new HashMap<String, ArrayList<String>>();
         // this hashmap stores an id for each client and the printwriter to write to that client: {ID : Printwriter}
         try{
 
@@ -27,11 +29,12 @@ public class EchoServerWithThreads {
                         BufferedReader in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream())); // used to get the input from each client
                         String clientID = in.readLine();
                         if (! clients.containsKey(clientID)){
+                            clients.put(clientID, new ArrayList<String>());
                             out.println("new client id created: " + clientID);
                         }else{
                             out.println("Welcome back: " + clientID);
                         }
-                        clients.put(clientID, out); // creates a new printwriter for the client and adds a new entry to the hashmap
+                        clientWriters.put(clientID, out); // creates a new printwriter for the client and adds a new entry to the hashmap
 
 
                         System.out.println("User registered: " + clientID);
@@ -41,16 +44,16 @@ public class EchoServerWithThreads {
                                 System.out.println("[MESSAGE RECIEVED:] " + input);
                                 if (input.equals("exit")){ // if they exit, remove client from hashmap and break, essentially ending the thread. 'finally' statement may be needed later to close resources?
                                     in.close();
-                                    clients.remove(clientID);
+                                    clientWriters.remove(clientID);
                                     break;
 
+                                }if(input.contains("finn: debug")){
+                                    System.out.println("Client Length:" + clients.size());
+                                    System.out.println("ClientWriters Length:" + clientWriters.size());
                                 }
-                                System.out.println(clients);
-                                String finalClientID = clientID;
-                                clients.forEach((id, writer) -> { // prints the input from this client to every single client that doesnt have our client's ID
-                                    if (! id.equals(finalClientID)){
+                                clientWriters.forEach((id, writer) -> { // prints the input from this client to every single client that doesnt have our client's ID
+                                    if (! id.equals(clientID)){
                                         writer.println(input);
-                                        System.out.println("printing to" + id);
                                     }
                                 });
                             }
@@ -59,7 +62,6 @@ public class EchoServerWithThreads {
                     System.out.println(e);}
                 });
                 t.start();
-
             }
         } catch (IOException e) {
             System.err.println("I/O Error");
