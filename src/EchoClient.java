@@ -1,6 +1,7 @@
-
+package src;
 import java.net.*;
 import java.io.*;
+
 public class EchoClient {
     public static void main(String[] args) { // basic client program - mainly unchanged from stage 1
         String hostName = args[0]; // first command line arguement is hostname, second is portnumber
@@ -17,8 +18,12 @@ public class EchoClient {
             System.out.println("please enter your desired username");
             String userID = stdIn.readLine();
             out.println(userID);
-            System.out.println("Please enter a number 1-5 to choose your chatroom");
-            String chatroom = stdIn.readLine();
+
+            String chatroom = "";
+            while(!helper.isValidChatroom(chatroom)){
+                System.out.println("please enter your desired chatroom, a number between 1 and 5");
+                chatroom = stdIn.readLine();
+            }
             out.println(chatroom);
 
             while (true){

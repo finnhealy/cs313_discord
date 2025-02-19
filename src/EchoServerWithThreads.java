@@ -1,4 +1,4 @@
-
+package src;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -41,6 +41,7 @@ public class EchoServerWithThreads {
                         clientWriters.put(clientID, out); // creates a new printwriter for the client and adds a new entry to the hashmap
                         int chatroom = Integer.parseInt(in.readLine()) - 1;
                         chatrooms.get(chatroom).add(clientID);
+                        out.println("You have joined chatroom " + (chatroom+1));
                         while (true){
                             if (in.ready()) {  // Only read if there's something available
                                 String input = in.readLine();
