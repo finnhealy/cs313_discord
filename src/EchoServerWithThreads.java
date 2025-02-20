@@ -36,8 +36,10 @@ public class EchoServerWithThreads {
                         String clientID = in.readLine();
                         if (! clients.containsKey(clientID)){
                             clients.put(clientID, new ArrayList<String>());
+                            System.out.println("new client");
                             out.println("new client id created: " + clientID);
                         }else{
+                            System.out.println("client already exists");
                             out.println("Welcome back: " + clientID);
                         }
                         clientWriters.put(clientID, out); // creates a new printwriter for the client and adds a new entry to the hashmap
