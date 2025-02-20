@@ -49,7 +49,6 @@ public class EchoServerWithThreads {
                             if (in.ready()) {  // Only read if there's something available
                                 String input = in.readLine();
                                 System.out.println(input);
-                                history.get(chatroom).addMessage(input);
                                 if (input.equals("exit")){ // if they exit, remove client from hashmap and break, essentially ending the thread. 'finally' statement may be needed later to close resources?
                                     in.close();
                                     clientWriters.remove(clientID);
@@ -60,11 +59,21 @@ public class EchoServerWithThreads {
                                     System.out.println("ClientWriters Length:" + clientWriters.size());
                                     System.out.println(chatrooms);
                                 }
-                                chatrooms.get(chatroom).forEach(client -> {
-                                    if(! client.equals(clientID)){
-                                        clientWriters.get(client).println(input);}
+                                String message = input.split(": ")[1];
+                                if(message.charAt(0) == '@'){
+                                    String targetClient = input.split(" ")[1].substring(1);
+                                    if(clientWriters.containsKey(targetClient)){
+                                        clientWriters.get(targetClient).println("private message from " + clientID + ": " + message.split(" ", 2)[1]);
+                                    }
+                                }else{
+                                    history.get(chatroom).addMessage(input);
+                                    chatrooms.get(chatroom).forEach(client -> {
+                                        if(! client.equals(clientID)){
+                                            clientWriters.get(client).println(input);}
 
-                                });
+                                    });
+                                }
+
                             }
                         }
                     }catch(IOException e){
