@@ -16,8 +16,10 @@ public class EchoServerWithThreads {
         ConcurrentHashMap<String, PrintWriter> clientWriters = new ConcurrentHashMap<String, PrintWriter>(); // concurrent hash map synchronizes writes but allows multiple reads at once
         HashMap<String, ArrayList<String>> clients = new HashMap<String, ArrayList<String>>();
         ArrayList<ArrayList<String>> chatrooms = new ArrayList<>();
+        ArrayList<MessageHistory> history = new ArrayList<>();
         for (int i = 0;i<5;i++){
             chatrooms.add(new ArrayList<String>());
+            history.add(new MessageHistory());
         }
         // this hashmap stores an id for each client and the printwriter to write to that client: {ID : Printwriter}
         try{
@@ -42,10 +44,12 @@ public class EchoServerWithThreads {
                         int chatroom = Integer.parseInt(in.readLine()) - 1;
                         chatrooms.get(chatroom).add(clientID);
                         out.println("You have joined chatroom " + (chatroom+1));
+                        history.get(chatroom).printHistory(out);
                         while (true){
                             if (in.ready()) {  // Only read if there's something available
                                 String input = in.readLine();
                                 System.out.println(input);
+                                history.get(chatroom).addMessage(input);
                                 if (input.equals("exit")){ // if they exit, remove client from hashmap and break, essentially ending the thread. 'finally' statement may be needed later to close resources?
                                     in.close();
                                     clientWriters.remove(clientID);
