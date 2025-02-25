@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public class EchoServerWithThreads {
     public static void main(String[] args) {
@@ -17,6 +18,7 @@ public class EchoServerWithThreads {
         HashMap<String, ArrayList<String>> clients = new HashMap<String, ArrayList<String>>();
         ArrayList<ArrayList<String>> chatrooms = new ArrayList<>();
         ArrayList<MessageHistory> history = new ArrayList<>();
+        ReentrantReadWriteLock chatroomlock =  new ReentrantReadWriteLock();
         for (int i = 0;i<5;i++){
             chatrooms.add(new ArrayList<String>());
             history.add(new MessageHistory());
@@ -44,7 +46,12 @@ public class EchoServerWithThreads {
                         }
                         clientWriters.put(clientID, out); // creates a new printwriter for the client and adds a new entry to the hashmap
                         int chatroom = Integer.parseInt(in.readLine()) - 1;
-                        chatrooms.get(chatroom).add(clientID);
+                        chatroomlock.writeLock().lock();
+                        try{
+                            chatrooms.get(chatroom).add(clientID); // solution to chatroom concurrnecy problem
+                        }finally{
+                            chatroomlock.writeLock().unlock();
+                        }
                         out.println("You have joined chatroom " + (chatroom+1));
                         history.get(chatroom).printHistory(out);
                         while (true){
@@ -53,7 +60,14 @@ public class EchoServerWithThreads {
                                 System.out.println(input);
                                 if (input.equals("exit")){ // if they exit, remove client from hashmap and break, essentially ending the thread. 'finally' statement may be needed later to close resources?
                                     in.close();
-                                    clientWriters.remove(clientID);
+                                    chatroomlock.writeLock().lock(); // solution to chatroom concurrency problem
+                                    try{
+                                        clientWriters.remove(clientID);
+                                        chatrooms.get(chatroom).remove(clientID);
+                                    }finally{
+                                        chatroomlock.writeLock().unlock();
+                                    }
+
                                     break;
 
                                 }if(input.contains("debug")){
@@ -69,11 +83,17 @@ public class EchoServerWithThreads {
                                     }
                                 }else{
                                     history.get(chatroom).addMessage(input);
-                                    chatrooms.get(chatroom).forEach(client -> {
-                                        if(! client.equals(clientID)){
-                                            clientWriters.get(client).println(input);}
+                                    chatroomlock.readLock().lock(); // solution to chatroom concurrency problem - possibly make a copy of the list here and check if client is null?
+                                    try{
+                                        chatrooms.get(chatroom).forEach(client -> {
+                                            if(! client.equals(clientID)){
+                                                clientWriters.get(client).println(input);}
 
-                                    });
+                                        });
+                                    }finally{
+                                        chatroomlock.readLock().unlock();
+                                    }
+
                                 }
 
                             }
