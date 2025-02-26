@@ -65,7 +65,7 @@ public class EchoServerWithThreads {
                                         clientWriters.remove(clientID);
                                         chatrooms.get(chatroom).remove(clientID);
                                     }finally{
-                                        chatroomlock.writeLock().unlock();
+                                       chatroomlock.writeLock().unlock();
                                     }
 
                                     break;
