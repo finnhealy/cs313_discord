@@ -15,15 +15,14 @@ public class EchoServerWithThreads {
     public static void main(String[] args) {
         int portNumber = Integer.parseInt(args[0]); // only command line arguement is portnumber
         ConcurrentHashMap<String, PrintWriter> clientWriters = new ConcurrentHashMap<String, PrintWriter>(); // concurrent hash map synchronizes writes but allows multiple reads at once
-        HashMap<String, ArrayList<String>> clients = new HashMap<String, ArrayList<String>>();
-        ArrayList<ArrayList<String>> chatrooms = new ArrayList<>();
-        ArrayList<MessageHistory> history = new ArrayList<>();
-        ReentrantReadWriteLock chatroomlock =  new ReentrantReadWriteLock();
+        HashMap<String, ArrayList<String>> clients = new HashMap<String, ArrayList<String>>(); // Dictionary of type (clientID : Messages} Not fully used yet but might be used to store offline messages
+        ArrayList<ArrayList<String>> chatrooms = new ArrayList<>(); // arraylist that contains 5 arraylists, each of these contain the clientID's for chatrooms 1-5 respectivey
+        ArrayList<MessageHistory> history = new ArrayList<>(); // arraylist that stores 5 history objects, each history object is the message history for one chatroom
+        ReentrantReadWriteLock chatroomlock =  new ReentrantReadWriteLock(); // lock for chatroom arraylists, allows concurrent reads but not at the same time as a write.
         for (int i = 0;i<5;i++){
             chatrooms.add(new ArrayList<String>());
-            history.add(new MessageHistory());
+            history.add(new MessageHistory()); // populates chatroom and history arrays
         }
-        // this hashmap stores an id for each client and the printwriter to write to that client: {ID : Printwriter}
         try{
 
             ServerSocket serverSocket = new ServerSocket(portNumber); // starts a server on portnumber inputted
@@ -32,28 +31,27 @@ public class EchoServerWithThreads {
                 Socket clientSocket = serverSocket.accept(); // this waits for each new client and continously accepts them
                 Thread t = new Thread(() -> { // starts a thread for each client
                     try{
-                        Boolean registered = false;
-                        PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true);
+                        PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true); // used to send output to this client
                         BufferedReader in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream())); // used to get the input from each client
-                        String clientID = in.readLine();
-                        if (! clients.containsKey(clientID)){
-                            clients.put(clientID, new ArrayList<String>());
+                        String clientID = in.readLine(); // gets the clientID from the server
+                        if (! clients.containsKey(clientID)){ // if client doesn't already exist
+                            clients.put(clientID, new ArrayList<String>()); // add client to client array
                             System.out.println("new client");
-                            out.println("new client id created: " + clientID);
+                            out.println("new client id created: " + clientID); // tell client their id has been created
                         }else{
-                            System.out.println("client already exists");
+                            System.out.println("client already exists"); // otherwise welcome them back
                             out.println("Welcome back: " + clientID);
                         }
                         clientWriters.put(clientID, out); // creates a new printwriter for the client and adds a new entry to the hashmap
-                        int chatroom = Integer.parseInt(in.readLine()) - 1;
-                        chatroomlock.writeLock().lock();
+                        int chatroom = Integer.parseInt(in.readLine()) - 1; // gets the chatroom number the user wants to join, -1 as its used for list indexing
+                        chatroomlock.writeLock().lock(); // lock the chatroom for writing
                         try{
                             chatrooms.get(chatroom).add(clientID); // solution to chatroom concurrnecy problem
                         }finally{
-                            chatroomlock.writeLock().unlock();
+                            chatroomlock.writeLock().unlock(); // all locks need to have finally statement with  unlock
                         }
                         out.println("You have joined chatroom " + (chatroom+1));
-                        history.get(chatroom).printHistory(out);
+                        history.get(chatroom).printHistory(out); // print the history for that chatroom
                         while (true){
                             if (in.ready()) {  // Only read if there's something available
                                 String input = in.readLine();
@@ -62,7 +60,7 @@ public class EchoServerWithThreads {
                                     in.close();
                                     chatroomlock.writeLock().lock(); // solution to chatroom concurrency problem
                                     try{
-                                        clientWriters.remove(clientID);
+                                        clientWriters.remove(clientID); // chatroom is locked here as the user is exiting and needs to  be removed
                                         chatrooms.get(chatroom).remove(clientID);
                                     }finally{
                                        chatroomlock.writeLock().unlock();
@@ -75,17 +73,17 @@ public class EchoServerWithThreads {
                                     System.out.println("ClientWriters Length:" + clientWriters.size());
                                     System.out.println(chatrooms);
                                 }
-                                String message = input.split(": ")[1];
-                                if(message.charAt(0) == '@'){
-                                    String targetClient = input.split(" ")[1].substring(1);
+                                String message = input.split(": ")[1]; // client sends a message including their id e.g. "finn: hi" so split to get message
+                                if(message.charAt(0) == '@'){ // if message begins with @ it's a private message
+                                    String targetClient = input.split(" ")[1].substring(1); //  get the recipent by getting the name after the @
                                     if(clientWriters.containsKey(targetClient)){
-                                        clientWriters.get(targetClient).println("private message from " + clientID + ": " + message.split(" ", 2)[1]);
+                                        clientWriters.get(targetClient).println("private message from " + clientID + ": " + message.split(" ", 2)[1]); // send message to that recipent
                                     }
                                 }else{
-                                    history.get(chatroom).addMessage(input);
+                                    history.get(chatroom).addMessage(input); // if not a private message, add to the history for that chatroom
                                     chatroomlock.readLock().lock(); // solution to chatroom concurrency problem - possibly make a copy of the list here and check if client is null?
                                     try{
-                                        chatrooms.get(chatroom).forEach(client -> {
+                                        chatrooms.get(chatroom).forEach(client -> { // locked for reading, iterate through list of clients in the chatroom and send the message
                                             if(! client.equals(clientID)){
                                                 clientWriters.get(client).println(input);}
 

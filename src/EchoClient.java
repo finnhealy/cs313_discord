@@ -16,13 +16,13 @@ public class EchoClient {
 
             String userInput;
             System.out.println("please enter your desired username");
-            String userID = stdIn.readLine();
+            String userID = stdIn.readLine(); // sends the clients username to the server
             out.println(userID);
 
             String chatroom = "";
             while(!helper.isValidChatroom(chatroom)){
                 System.out.println("please enter your desired chatroom, a number between 1 and 5");
-                chatroom = stdIn.readLine();
+                chatroom = stdIn.readLine(); // sends the clients chatroom to the server
             }
             out.println(chatroom);
 
@@ -33,7 +33,7 @@ public class EchoClient {
                 if (stdIn.ready()) {  // Only take user input if available
                     userInput = stdIn.readLine(); // takes input from user
                     if (userInput != null) {
-                        out.println(userID + ": " + userInput); // prints it to server
+                        out.println(userID + ": " + userInput); // prints it to server with the username
                         if(userInput.equals("exit")){ // if user types in exit, close all connections and end the program
                             in.close();
                             out.close();
