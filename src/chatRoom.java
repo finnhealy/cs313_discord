@@ -1,0 +1,138 @@
+package src;
+
+import javax.swing.*;
+import java.awt.*;
+import java.io.*;
+import java.net.Socket;
+
+public class chatRoom {
+    private JPanel mainPanel;
+    private JPanel southPanel;
+    private JPanel eastPanel; // panel for spacing
+    private JPanel westPanel; // panel for spacing
+    private JPanel NorthPanel; // holds title and username labels
+    private JPanel chatAreaPanel;  // Panel to hold the scrollable text area
+    private JScrollPane chatScrollPane;  // JScrollPane to wrap JTextArea
+    private JTextArea chatTextArea;  // JTextArea for displaying messages
+    private JTextField messageTextField;  // User input field
+    private JButton sendButton;
+    private JLabel Title;
+    private JLabel usernameLabel;
+    private JButton chat1Button;
+    private JButton chat2Button;
+    private JButton chat3Button;
+    private JButton chat4Button;
+    private JButton chat5Button;
+
+    private Socket socket;
+    private PrintWriter out;
+    private BufferedReader in;
+    private String username;
+
+    public chatRoom(String username, String serverAddress, int port) {
+        this.username = username;
+
+        // text area inside scroll panel
+        chatTextArea = new JTextArea(20, 40);
+        chatTextArea.setEditable(false);  // Can't get changed
+        chatScrollPane = new JScrollPane(chatTextArea);  // for scroll function
+
+        // Layout setup
+        chatAreaPanel = new JPanel();  // middle panel for text
+        chatAreaPanel.setLayout(new BorderLayout());
+        chatAreaPanel.add(chatScrollPane, BorderLayout.CENTER);  // Scroll panel for chat
+
+        mainPanel = new JPanel(new BorderLayout());
+        mainPanel.add(chatAreaPanel, BorderLayout.CENTER);  // Add chat area panel to main panel
+
+        // Bottom panel with input field and send button
+        southPanel = new JPanel();
+
+        messageTextField = new JTextField(30);
+        sendButton = new JButton("Send");
+
+        // define chatroom buttons
+        westPanel = new JPanel();
+        chat1Button = new JButton("Chatroom 1");
+        chat2Button = new JButton("Chatroom 2");
+        chat3Button = new JButton("Chatroom 3");
+        chat4Button = new JButton("Chatroom 4");
+        chat5Button = new JButton("Chatroom 5");
+
+        // attributes of southPanel
+        southPanel.add(messageTextField);
+        southPanel.add(sendButton);
+
+        // attributes of westPanel
+        westPanel.setLayout(new GridLayout(5, 1)); // 5 rows, 1 column
+
+        westPanel.add(chat1Button);
+        westPanel.add(chat2Button);
+        westPanel.add(chat3Button);
+        westPanel.add(chat4Button);
+        westPanel.add(chat5Button);
+
+        mainPanel.add(southPanel, BorderLayout.SOUTH);  // Add input area to the bottom of the window
+        mainPanel.add(westPanel, BorderLayout.WEST);
+
+
+
+
+        // Action Listeners
+        sendButton.addActionListener(e -> sendMessage()); // sends message
+        messageTextField.addActionListener(e -> sendMessage());  // sends with hitting enter
+
+        // Connect to server
+        connectToServer(serverAddress, port);
+
+        // Create JFrame
+        JFrame frame = new JFrame("Chat Room - " + username);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.add(mainPanel);
+        frame.pack();
+        frame.setLocationRelativeTo(null);  // Center window on screen
+        frame.setVisible(true);
+    }
+
+    private void connectToServer(String serverAddress, int port) {
+        try {
+            socket = new Socket(serverAddress, port);
+            out = new PrintWriter(socket.getOutputStream(), true);
+            in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+
+            out.println(username);  //Sends name to server
+            out.println("1"); // automatically join chat 1
+            new Thread(this::listenForMessages).start(); // thread for listening
+
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(null, "Unable to connect to server!", "Error", JOptionPane.ERROR_MESSAGE);
+            System.exit(1); // fail care incorect port or host
+        }
+    }
+
+    private void sendMessage() {
+        String message = messageTextField.getText().trim();
+        if (!message.isEmpty()) {
+            out.println(username + ": " + message);
+            messageTextField.setText("");  // Clear text field
+        }
+    }
+
+    private void listenForMessages() {
+        try {
+            String message;
+            while ((message = in.readLine()) != null) {
+                final String receivedMessage = message;
+                SwingUtilities.invokeLater(() -> chatTextArea.append(receivedMessage + "\n"));
+            }
+        } catch (IOException e) {
+            SwingUtilities.invokeLater(() -> chatTextArea.append("[SYSTEM]: Connection lost...\n"));
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new chatRoom("Mitch", "localhost", 7));
+
+    }
+}
+
