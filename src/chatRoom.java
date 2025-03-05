@@ -136,7 +136,7 @@ public class chatRoom {
         }
     }
 
-    private void switchChat(int chatNum){out.println("//->" + chatNum);}
+    private void switchChat(int chatNum){out.println(username + ": //->" + chatNum);}
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new chatRoom("Mitch", "localhost", 7));
