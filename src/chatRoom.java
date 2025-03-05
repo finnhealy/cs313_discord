@@ -122,6 +122,7 @@ public class chatRoom {
             out.println(username + ": " + message);
             messageTextField.setText("");  // Clear text field
         }
+        chatTextArea.append(message + "\n");
     }
 
     private void listenForMessages() {
@@ -136,7 +137,10 @@ public class chatRoom {
         }
     }
 
-    private void switchChat(int chatNum){out.println(username + ": //->" + chatNum);}
+    private void switchChat(int chatNum){
+        chatTextArea.setText("");
+        out.println(username + ": //->" + chatNum);
+    }
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new chatRoom("Mitch", "localhost", 7));

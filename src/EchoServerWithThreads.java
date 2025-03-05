@@ -91,6 +91,7 @@ public class EchoServerWithThreads {
                                         } finally {
                                             chatroomlock.writeLock().unlock();
                                         }
+                                        history.get(chatroom).printHistory(out); // print the history for that chatroom
 
                                     } else {
                                         history.get(chatroom).addMessage(input); // if not a private message, add to the history for that chatroom
