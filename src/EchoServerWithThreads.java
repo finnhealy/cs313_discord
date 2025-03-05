@@ -50,7 +50,7 @@ public class EchoServerWithThreads {
                         }finally{
                             chatroomlock.writeLock().unlock(); // all locks need to have finally statement with  unlock
                         }
-                        out.println("You have automatically joined chatroom " + (chatroom+1));
+                        //out.println("You have automatically joined chatroom " + (chatroom+1));
                         history.get(chatroom).printHistory(out); // print the history for that chatroom
                         while (true){
                             if (in.ready()) {  // Only read if there's something available
