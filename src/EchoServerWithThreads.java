@@ -79,19 +79,34 @@ public class EchoServerWithThreads {
                                     if(clientWriters.containsKey(targetClient)){
                                         clientWriters.get(targetClient).println("private message from " + clientID + ": " + message.split(" ", 2)[1]); // send message to that recipent
                                     }
-                                }else{
-                                    history.get(chatroom).addMessage(input); // if not a private message, add to the history for that chatroom
-                                    chatroomlock.readLock().lock(); // solution to chatroom concurrency problem - possibly make a copy of the list here and check if client is null?
-                                    try{
-                                        chatrooms.get(chatroom).forEach(client -> { // locked for reading, iterate through list of clients in the chatroom and send the message
-                                            if(! client.equals(clientID)){
-                                                clientWriters.get(client).println(input);}
+                                }else {
+                                    if (message.startsWith("//->")) {
+                                        chatroomlock.writeLock().lock(); // solution to chatroom concurrency problem
+                                        try {
+                                            chatrooms.get(chatroom).remove(clientID);
+                                            chatroom = message.charAt(4) - '0' - 1;
+                                            System.out.println(message.charAt(4));
+                                            System.out.println(chatroom);
+                                            chatrooms.get(chatroom).add(clientID);
+                                        } finally {
+                                            chatroomlock.writeLock().unlock();
+                                        }
 
-                                        });
-                                    }finally{
-                                        chatroomlock.readLock().unlock();
+                                    } else {
+                                        history.get(chatroom).addMessage(input); // if not a private message, add to the history for that chatroom
+                                        chatroomlock.readLock().lock(); // solution to chatroom concurrency problem - possibly make a copy of the list here and check if client is null?
+                                        try {
+                                            chatrooms.get(chatroom).forEach(client -> { // locked for reading, iterate through list of clients in the chatroom and send the message
+                                                if (!client.equals(clientID)) {
+                                                    clientWriters.get(client).println(input);
+                                                }
+
+                                            });
+                                        } finally {
+                                            chatroomlock.readLock().unlock();
+                                        }
+
                                     }
-
                                 }
 
                             }
