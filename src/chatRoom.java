@@ -75,6 +75,13 @@ public class chatRoom {
         mainPanel.add(southPanel, BorderLayout.SOUTH);  // Add input area to the bottom of the window
         mainPanel.add(westPanel, BorderLayout.WEST);
 
+        chat1Button.addActionListener(e -> switchChat(1));
+        chat2Button.addActionListener(e -> switchChat(2));
+        chat3Button.addActionListener(e -> switchChat(3));
+        chat4Button.addActionListener(e -> switchChat(4));
+        chat5Button.addActionListener(e -> switchChat(5));
+
+
 
 
 
@@ -101,7 +108,6 @@ public class chatRoom {
             in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
 
             out.println(username);  //Sends name to server
-            out.println("1"); // automatically join chat 1
             new Thread(this::listenForMessages).start(); // thread for listening
 
         } catch (IOException e) {
@@ -129,6 +135,8 @@ public class chatRoom {
             SwingUtilities.invokeLater(() -> chatTextArea.append("[SYSTEM]: Connection lost...\n"));
         }
     }
+
+    private void switchChat(int chatNum){out.println("//->" + chatNum);}
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new chatRoom("Mitch", "localhost", 7));
