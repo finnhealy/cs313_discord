@@ -19,12 +19,7 @@ public class EchoClient {
             String userID = stdIn.readLine(); // sends the clients username to the server
             out.println(userID);
 
-            String chatroom = "";
-            while(!helper.isValidChatroom(chatroom)){
-                System.out.println("please enter your desired chatroom, a number between 1 and 5");
-                chatroom = stdIn.readLine(); // sends the clients chatroom to the server
-            }
-            out.println(chatroom);
+            System.out.println("You have automatically been entered into chatroom 1");
 
             while (true){
                 if (in.ready()) {  // Only read from server if there's something available
@@ -32,7 +27,7 @@ public class EchoClient {
                 }
                 if (stdIn.ready()) {  // Only take user input if available
                     userInput = stdIn.readLine(); // takes input from user
-                    if (userInput != null) {
+                    if (! userInput.equals("")) {
                         out.println(userID + ": " + userInput); // prints it to server with the username
                         if(userInput.equals("exit")){ // if user types in exit, close all connections and end the program
                             in.close();

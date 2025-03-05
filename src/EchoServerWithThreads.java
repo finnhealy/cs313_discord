@@ -43,14 +43,14 @@ public class EchoServerWithThreads {
                             out.println("Welcome back: " + clientID);
                         }
                         clientWriters.put(clientID, out); // creates a new printwriter for the client and adds a new entry to the hashmap
-                        int chatroom = Integer.parseInt(in.readLine()) - 1; // gets the chatroom number the user wants to join, -1 as its used for list indexing
+                        int chatroom = 0; // automatically puts the client in chatroom 1
                         chatroomlock.writeLock().lock(); // lock the chatroom for writing
                         try{
                             chatrooms.get(chatroom).add(clientID); // solution to chatroom concurrnecy problem
                         }finally{
                             chatroomlock.writeLock().unlock(); // all locks need to have finally statement with  unlock
                         }
-                        out.println("You have joined chatroom " + (chatroom+1));
+                        out.println("You have automatically joined chatroom " + (chatroom+1));
                         history.get(chatroom).printHistory(out); // print the history for that chatroom
                         while (true){
                             if (in.ready()) {  // Only read if there's something available
