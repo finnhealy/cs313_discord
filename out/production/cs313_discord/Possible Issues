@@ -1,0 +1,5 @@
+Possible Issues:
+
+
+multiple writes to chatroom array at same time
+multiple writes to clients dictionary (ClientID : ArrayList<messages>)  at same time
