@@ -82,7 +82,7 @@ public class EchoServerWithThreads {
                                     File file = new File("received_" + fileName);
                                     FileOutputStream fos = new FileOutputStream(file);
                                     Long fileSize = dis.readLong();
-                                    clientSocket.getInputStream().read();
+                                    //clientSocket.getInputStream().read();
                                     System.out.println("reading file of size: " + fileSize);
                                     byte[] buffer = new byte[4096];
                                     int count;

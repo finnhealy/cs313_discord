@@ -46,12 +46,13 @@ public class EchoClient {
                             FileInputStream fis = new FileInputStream(file);
                             byte[] buffer = new byte[4096];
                             int bytesRead;
-
-                            while((bytesRead = fis.read(buffer)) != -1){
-                                dos.write(buffer, 0, bytesRead);
+                            int count;
+                            while ((count = fis.read(buffer)) > 0)
+                            {
+                                dos.write(buffer, 0, count);
                             }
                             dos.flush();
-                            out.println("@done");
+                            out.println("");
                             out.flush();
 
                             System.out.println("File sent: " + fileName + " (" + file.length() + " bytes)");
