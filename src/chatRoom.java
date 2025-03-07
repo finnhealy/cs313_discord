@@ -4,6 +4,8 @@ import javax.swing.*;
 import java.awt.*;
 import java.io.*;
 import java.net.Socket;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
 public class chatRoom {
     private JPanel mainPanel;
@@ -75,6 +77,13 @@ public class chatRoom {
         mainPanel.add(southPanel, BorderLayout.SOUTH);  // Add input area to the bottom of the window
         mainPanel.add(westPanel, BorderLayout.WEST);
 
+        chat1Button.addActionListener(e -> switchChat(1));
+        chat2Button.addActionListener(e -> switchChat(2));
+        chat3Button.addActionListener(e -> switchChat(3));
+        chat4Button.addActionListener(e -> switchChat(4));
+        chat5Button.addActionListener(e -> switchChat(5));
+
+
 
 
 
@@ -101,7 +110,7 @@ public class chatRoom {
             in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
 
             out.println(username);  //Sends name to server
-            out.println("1"); // automatically join chat 1
+            chatTextArea.append("Welcome to the DISORD chatroom.\nYou have been automatically placed in chatroom 1. \nTo change chatroom, please use the buttons provided, or if using terminal, type //->CHATROOMNUMBER.\nTo send private messages please type @username before your message.\nPrivate messages display only to the target user.\nYou do not need to be in the same chatroom as the recipient.\n");
             new Thread(this::listenForMessages).start(); // thread for listening
 
         } catch (IOException e) {
@@ -116,6 +125,7 @@ public class chatRoom {
             out.println(username + ": " + message);
             messageTextField.setText("");  // Clear text field
         }
+        chatTextArea.append(message + "\n");
     }
 
     private void listenForMessages() {
@@ -128,6 +138,11 @@ public class chatRoom {
         } catch (IOException e) {
             SwingUtilities.invokeLater(() -> chatTextArea.append("[SYSTEM]: Connection lost...\n"));
         }
+    }
+
+    private void switchChat(int chatNum){
+        chatTextArea.setText("");
+        out.println(username + ": //->" + chatNum);
     }
 
     public static void main(String[] args) {
