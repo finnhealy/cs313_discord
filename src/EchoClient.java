@@ -26,9 +26,9 @@ public class EchoClient {
                     System.out.println(in.readLine());
                 }
                 if (stdIn.ready()) {  // Only take user input if available
+                    System.out.println("input received");
                     userInput = stdIn.readLine(); // takes input from user
                     if (! userInput.equals("")) {
-                        out.println(userID + ": " + userInput); // prints it to server with the username
                         if(userInput.startsWith("@file")){
                             String filePath = userInput.substring(6).trim();
                             File file = new File(filePath);
@@ -37,10 +37,8 @@ public class EchoClient {
                                 continue;
                             }
                             String fileName = file.getName();
-                            out.println("@file" + fileName);
-
-                            Thread.sleep(50);
-
+                            out.println(userID + ":@file :" + fileName);
+                            System.out.println(userID + ":@file :" + fileName);
                             DataOutputStream dos = new DataOutputStream(echoSocket.getOutputStream());
                             dos.writeLong(file.length());
                             dos.flush();
@@ -53,11 +51,13 @@ public class EchoClient {
                                 dos.write(buffer, 0, bytesRead);
                             }
                             dos.flush();
-                            fis.close();
+                            out.println("@done");
+                            out.flush();
 
                             System.out.println("File sent: " + fileName + " (" + file.length() + " bytes)");
                             continue;
                         }
+                        out.println(userID + ": " + userInput); // prints it to server with the username
                         if(userInput.equals("exit")){ // if user types in exit, close all connections and end the program
                             in.close();
                             out.close();
@@ -68,6 +68,7 @@ public class EchoClient {
                 }
             }
 
+
         }catch(UnknownHostException uhe){
             System.err.println("Unkown Host: " + hostName);
             uhe.printStackTrace();
@@ -77,8 +78,6 @@ public class EchoClient {
             System.out.println("I/O Error");
             e.printStackTrace();
             System.exit(1);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
         }
 
     }
