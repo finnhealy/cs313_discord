@@ -29,6 +29,35 @@ public class EchoClient {
                     userInput = stdIn.readLine(); // takes input from user
                     if (! userInput.equals("")) {
                         out.println(userID + ": " + userInput); // prints it to server with the username
+                        if(userInput.startsWith("@file")){
+                            String filePath = userInput.substring(6).trim();
+                            File file = new File(filePath);
+                            if(!file.exists()){
+                                System.out.println("File not found: " + filePath);
+                                continue;
+                            }
+                            String fileName = file.getName();
+                            out.println("@file" + fileName);
+
+                            Thread.sleep(50);
+
+                            DataOutputStream dos = new DataOutputStream(echoSocket.getOutputStream());
+                            dos.writeLong(file.length());
+                            dos.flush();
+
+                            FileInputStream fis = new FileInputStream(file);
+                            byte[] buffer = new byte[4096];
+                            int bytesRead;
+
+                            while((bytesRead = fis.read(buffer)) != -1){
+                                dos.write(buffer, 0, bytesRead);
+                            }
+                            dos.flush();
+                            fis.close();
+
+                            System.out.println("File sent: " + fileName + " (" + file.length() + " bytes)");
+                            continue;
+                        }
                         if(userInput.equals("exit")){ // if user types in exit, close all connections and end the program
                             in.close();
                             out.close();
@@ -48,6 +77,8 @@ public class EchoClient {
             System.out.println("I/O Error");
             e.printStackTrace();
             System.exit(1);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
         }
 
     }

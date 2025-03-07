@@ -1,10 +1,8 @@
 package src;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
+import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.UUID;
@@ -73,6 +71,35 @@ public class EchoServerWithThreads {
                                     System.out.println("ClientWriters Length:" + clientWriters.size());
                                     System.out.println(chatrooms);
                                 }
+
+                                if(input.contains("@file")){
+                                    String[] split = input.split(": ", 2);
+                                    String[] split2 = split[1].split(" ", 2);
+                                    String fileName = new File(split2[1]).getName();
+                                    System.out.println("Receiving file: " + fileName);
+                                    DataInputStream dis = new DataInputStream(clientSocket.getInputStream());
+
+                                    Thread.sleep(50);
+                                    //long fileSize = dis.readLong();
+                                    long fileSize = 200;
+                                    System.out.println("File size: " + fileSize + " bytes");
+
+                                    File file = new File("received_" + fileName);
+                                    FileOutputStream fos = new FileOutputStream(file);
+
+                                    byte[] buffer = new byte[4096];
+                                    int bytesRead;
+                                    long totalRead = 0;
+
+                                    while (totalRead < fileSize && (bytesRead = dis.read(buffer, 0, (int) Math.min(buffer.length, fileSize - totalRead))) != -1) {
+                                        fos.write(buffer, 0, bytesRead);
+                                        totalRead += bytesRead;
+                                    }
+
+                                    fos.close();
+                                    System.out.println("File received: " + file.getName());
+                                }
+
                                 String message = input.split(": ")[1]; // client sends a message including their id e.g. "finn: hi" so split to get message
                                 if(message.charAt(0) == '@'){ // if message begins with @ it's a private message
                                     String targetClient = input.split(" ")[1].substring(1); //  get the recipent by getting the name after the @
@@ -113,7 +140,9 @@ public class EchoServerWithThreads {
                             }
                         }
                     }catch(IOException e){
-                    System.out.println(e);}
+                    System.out.println(e);} catch (InterruptedException e) {
+                        throw new RuntimeException(e);
+                    }
                 });
                 t.start();
             }
