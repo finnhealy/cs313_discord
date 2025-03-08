@@ -26,7 +26,6 @@ public class EchoClient {
                     System.out.println(in.readLine());
                 }
                 if (stdIn.ready()) {  // Only take user input if available
-                    System.out.println("input received");
                     userInput = stdIn.readLine(); // takes input from user
                     if (! userInput.equals("")) {
                         if(userInput.startsWith("@file")){

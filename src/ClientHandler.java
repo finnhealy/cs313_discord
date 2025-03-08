@@ -1,0 +1,174 @@
+package src;
+import java.io.*;
+import java.net.Socket;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
+
+public class ClientHandler implements Runnable {
+    private Socket clientSocket;
+    private ConcurrentHashMap<String, PrintWriter> clientWriters;
+    private HashMap<String, ArrayList<String>> clients;
+    private ArrayList<ArrayList<String>> chatrooms;
+    private ArrayList<MessageHistory> history;
+    private ReentrantReadWriteLock chatroomlock;
+    private PrintWriter out;
+    private BufferedReader in;
+    private String clientID;
+    private int chatroom;
+    public ClientHandler(Socket clientSocket,
+                         ConcurrentHashMap<String, PrintWriter> clientWriters,
+                         HashMap<String, ArrayList<String>> clients,
+                         ArrayList<ArrayList<String>> chatrooms,
+                         ArrayList<MessageHistory> history,
+                         ReentrantReadWriteLock chatroomlock) {
+        this.clientSocket = clientSocket;
+        this.clientWriters = clientWriters;
+        this.clients = clients;
+        this.chatrooms = chatrooms;
+        this.history = history;
+        this.chatroomlock = chatroomlock;
+    }
+
+    @Override
+    public void run() {
+        login();
+        while(true) {
+            try {
+                if(in.ready()){
+                    HandleIncomingMessage();
+                }
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+    }
+
+
+    public void login(){
+        try{
+            out = new PrintWriter(clientSocket.getOutputStream(), true); // used to send output to this client
+            in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream())); // used to get the input from each client
+            clientID = in.readLine(); // gets the clientID from the server
+            if (! clients.containsKey(clientID)){ // if client doesn't already exist
+                clients.put(clientID, new ArrayList<String>()); // add client to client array
+                System.out.println("new client");
+                out.println("new client id created: " + clientID); // tell client their id has been created
+            }else{
+                System.out.println("client already exists"); // otherwise welcome them back
+                out.println("Welcome back: " + clientID);
+            }
+            clientWriters.put(clientID, out); // creates a new printwriter for the client and adds a new entry to the hashmap
+            chatroom = 0; // automatically puts the client in chatroom 1
+            chatroomlock.writeLock().lock(); // lock the chatroom for writing
+            try{
+                chatrooms.get(chatroom).add(clientID); // solution to chatroom concurrnecy problem
+            }finally{
+                chatroomlock.writeLock().unlock(); // all locks need to have finally statement with  unlock
+            }
+            history.get(chatroom).printHistory(out); // print the history for that chatroom
+
+
+        }catch(IOException e){
+            throw new RuntimeException(e);
+        }
+
+    }
+
+    public void HandleIncomingMessage() throws IOException {
+        String input = in.readLine();
+        System.out.println(input);
+
+        if (input.equals("exit")) { // if they exit, remove client from hashmap and break, essentially ending the thread. 'finally' statement may be needed later to close resources?
+            in.close();
+            chatroomlock.writeLock().lock(); // solution to chatroom concurrency problem
+            try {
+                clientWriters.remove(clientID); // chatroom is locked here as the user is exiting and needs to  be removed
+                chatrooms.get(chatroom).remove(clientID);
+            } finally {
+                chatroomlock.writeLock().unlock();
+            }
+            return;
+        }
+
+        if (input.contains("debug")) {
+            System.out.println("Client Length:" + clients.size());
+            System.out.println("ClientWriters Length:" + clientWriters.size());
+            System.out.println(chatrooms);
+        }
+
+        if (input.contains("@file")) {
+            String[] message = input.split(":");
+            String fileName = message[2];
+            System.out.println("Receiving file: " + fileName);
+            DataInputStream dis = new DataInputStream(clientSocket.getInputStream());
+            File file = new File("/Users/finnhealy/desktop/received_" + fileName);
+            FileOutputStream fos = new FileOutputStream(file);
+            Long fileSize = dis.readLong();
+            //clientSocket.getInputStream().read();
+            System.out.println("reading file of size: " + fileSize);
+            byte[] buffer = new byte[4096];
+            int count;
+            int totalRead = 0;
+            while (totalRead < fileSize && (count = dis.read(buffer)) > 0) {
+                fos.write(buffer, 0, count);
+                totalRead += count;
+            }
+            fos.close();
+            System.out.println("File received: " + file.getName());
+            return;
+        }
+
+        if(input.contains("@color")){
+            String[] message = input.split(":");
+            String color = message[2];
+            chatroomlock.readLock().lock(); // solution to chatroom concurrency problem - possibly make a copy of the list here and check if client is null?
+            try {
+                chatrooms.get(chatroom).forEach(client -> { // locked for reading, iterate through list of clients in the chatroom and send the message
+                    clientWriters.get(client).println("//c : red");
+                    });
+
+                } finally {
+                    chatroomlock.readLock().unlock();
+                }
+                return;
+            }
+
+        String message = input.split(": ")[1]; // client sends a message including their id e.g. "finn: hi" so split to get message
+        if (message.charAt(0) == '@') { // if message begins with @ it's a private message
+            String targetClient = input.split(" ")[1].substring(1); //  get the recipent by getting the name after the @
+            if (clientWriters.containsKey(targetClient)) {
+                clientWriters.get(targetClient).println("private message from " + clientID + ": " + message.split(" ", 2)[1]); // send message to that recipent
+            }
+            return;
+        }
+
+        if (message.startsWith("//->")) {
+            chatroomlock.writeLock().lock(); // solution to chatroom concurrency problem
+            try {
+                chatrooms.get(chatroom).remove(clientID);
+                chatroom = message.charAt(4) - '0' - 1;
+                System.out.println(message.charAt(4));
+                System.out.println(chatroom);
+                chatrooms.get(chatroom).add(clientID);
+            } finally {
+                chatroomlock.writeLock().unlock();
+            }
+            history.get(chatroom).printHistory(out); // print the history for that chatroom
+            return;
+        }
+        history.get(chatroom).addMessage(input); // if not a private message, add to the history for that chatroom
+        chatroomlock.readLock().lock(); // solution to chatroom concurrency problem - possibly make a copy of the list here and check if client is null?
+        try {
+            chatrooms.get(chatroom).forEach(client -> { // locked for reading, iterate through list of clients in the chatroom and send the message
+                if (!client.equals(clientID)) {
+                    clientWriters.get(client).println(input);
+                }
+
+            });
+        } finally {
+            chatroomlock.readLock().unlock();
+        }
+    }
+}
