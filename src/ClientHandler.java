@@ -79,16 +79,10 @@ public class ClientHandler implements Runnable {
     public void HandleIncomingMessage() throws IOException {
         String input = in.readLine();
         System.out.println(input);
+        String[] messageSplit = input.split(":");
 
         if (input.equals("exit")) { // if they exit, remove client from hashmap and break, essentially ending the thread. 'finally' statement may be needed later to close resources?
-            in.close();
-            chatroomlock.writeLock().lock(); // solution to chatroom concurrency problem
-            try {
-                clientWriters.remove(clientID); // chatroom is locked here as the user is exiting and needs to  be removed
-                chatrooms.get(chatroom).remove(clientID);
-            } finally {
-                chatroomlock.writeLock().unlock();
-            }
+            HandleExit();
             return;
         }
 
@@ -99,65 +93,96 @@ public class ClientHandler implements Runnable {
         }
 
         if (input.contains("@file")) {
-            String[] message = input.split(":");
-            String fileName = message[2];
-            System.out.println("Receiving file: " + fileName);
-            DataInputStream dis = new DataInputStream(clientSocket.getInputStream());
-            File file = new File("/Users/finnhealy/desktop/received_" + fileName);
-            FileOutputStream fos = new FileOutputStream(file);
-            Long fileSize = dis.readLong();
-            //clientSocket.getInputStream().read();
-            System.out.println("reading file of size: " + fileSize);
-            byte[] buffer = new byte[4096];
-            int count;
-            int totalRead = 0;
-            while (totalRead < fileSize && (count = dis.read(buffer)) > 0) {
-                fos.write(buffer, 0, count);
-                totalRead += count;
-            }
-            fos.close();
-            System.out.println("File received: " + file.getName());
-            return;
+            String fileName = messageSplit[2];
+            handleOutgoingFile(fileName);
         }
 
         if(input.contains("@color")){
-            String[] message = input.split(":");
-            String color = message[2];
-            chatroomlock.readLock().lock(); // solution to chatroom concurrency problem - possibly make a copy of the list here and check if client is null?
-            try {
-                chatrooms.get(chatroom).forEach(client -> { // locked for reading, iterate through list of clients in the chatroom and send the message
-                    clientWriters.get(client).println("//c : red");
-                    });
+            String color = messageSplit[2].trim();
+            handleColourChange(color);
+            return;
+        }
 
-                } finally {
-                    chatroomlock.readLock().unlock();
-                }
-                return;
-            }
-
-        String message = input.split(": ")[1]; // client sends a message including their id e.g. "finn: hi" so split to get message
+        String message = messageSplit[1].trim(); // client sends a message including their id e.g. "finn: hi" so split to get message
+        String targetClient = input.split(" ")[1].substring(1); //  get the recipent by getting the name after the @
         if (message.charAt(0) == '@') { // if message begins with @ it's a private message
-            String targetClient = input.split(" ")[1].substring(1); //  get the recipent by getting the name after the @
-            if (clientWriters.containsKey(targetClient)) {
-                clientWriters.get(targetClient).println("private message from " + clientID + ": " + message.split(" ", 2)[1]); // send message to that recipent
-            }
+            sendPrivateMessage(message, targetClient);
             return;
         }
 
         if (message.startsWith("//->")) {
-            chatroomlock.writeLock().lock(); // solution to chatroom concurrency problem
-            try {
-                chatrooms.get(chatroom).remove(clientID);
-                chatroom = message.charAt(4) - '0' - 1;
-                System.out.println(message.charAt(4));
-                System.out.println(chatroom);
-                chatrooms.get(chatroom).add(clientID);
-            } finally {
-                chatroomlock.writeLock().unlock();
-            }
-            history.get(chatroom).printHistory(out); // print the history for that chatroom
+            handleChatroomChange(message);
             return;
         }
+
+        broadcastMessage(input);
+    }
+
+    public void handleColourChange(String color){
+        chatroomlock.readLock().lock(); // solution to chatroom concurrency problem - possibly make a copy of the list here and check if client is null?
+        try {
+            chatrooms.get(chatroom).forEach(client -> { // locked for reading, iterate through list of clients in the chatroom and send the message
+                clientWriters.get(client).println("//c :" + color);
+            });
+
+        } finally {
+            chatroomlock.readLock().unlock();
+        }
+        return;
+    }
+
+    public void HandleExit() throws IOException {
+        in.close();
+        chatroomlock.writeLock().lock(); // solution to chatroom concurrency problem
+        try {
+            clientWriters.remove(clientID); // chatroom is locked here as the user is exiting and needs to  be removed
+            chatrooms.get(chatroom).remove(clientID);
+        } finally {
+            chatroomlock.writeLock().unlock();
+        }
+    }
+
+    public void handleOutgoingFile(String fileName) throws IOException {
+        System.out.println("Receiving file: " + fileName);
+        DataInputStream dis = new DataInputStream(clientSocket.getInputStream());
+        File file = new File("/Users/finnhealy/desktop/received_" + fileName);
+        FileOutputStream fos = new FileOutputStream(file);
+        Long fileSize = dis.readLong();
+        //clientSocket.getInputStream().read();
+        System.out.println("reading file of size: " + fileSize);
+        byte[] buffer = new byte[4096];
+        int count;
+        int totalRead = 0;
+        while (totalRead < fileSize && (count = dis.read(buffer)) > 0) {
+            fos.write(buffer, 0, count);
+            totalRead += count;
+        }
+        fos.close();
+        System.out.println("File received: " + file.getName());
+    }
+
+    public void sendPrivateMessage(String message, String targetClient) throws IOException {
+        if (clientWriters.containsKey(targetClient)) {
+            clientWriters.get(targetClient).println("private message from " + clientID + ": " + message.split(" ", 2)[1]); // send message to that recipent
+        }
+    }
+
+    public void handleChatroomChange(String message){
+        chatroomlock.writeLock().lock(); // solution to chatroom concurrency problem
+        try {
+            chatrooms.get(chatroom).remove(clientID);
+            chatroom = message.charAt(4) - '0' - 1;
+            System.out.println(message.charAt(4));
+            System.out.println(chatroom);
+            chatrooms.get(chatroom).add(clientID);
+        } finally {
+            chatroomlock.writeLock().unlock();
+        }
+        history.get(chatroom).printHistory(out); // print the history for that chatroom
+
+    }
+
+    public void broadcastMessage(String input){
         history.get(chatroom).addMessage(input); // if not a private message, add to the history for that chatroom
         chatroomlock.readLock().lock(); // solution to chatroom concurrency problem - possibly make a copy of the list here and check if client is null?
         try {
