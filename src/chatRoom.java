@@ -3,7 +3,10 @@ package src;
 import javax.swing.*;
 import java.awt.*;
 import java.io.*;
+import java.lang.reflect.Field;
 import java.net.Socket;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -25,7 +28,7 @@ public class chatRoom {
     private JButton chat3Button;
     private JButton chat4Button;
     private JButton chat5Button;
-
+    Map<String, Color> colorMap = new HashMap<>();
     private Socket socket;
     private PrintWriter out;
     private BufferedReader in;
@@ -33,6 +36,13 @@ public class chatRoom {
 
     public chatRoom(String username, String serverAddress, int port) {
         this.username = username;
+        colorMap.put("red", Color.RED);
+        colorMap.put("blue", Color.BLUE);
+        colorMap.put("green", Color.GREEN);
+        colorMap.put("orange", Color.ORANGE);
+        colorMap.put("orange", Color.BLACK);
+        colorMap.put("orange", Color.PINK);
+
 
         // text area inside scroll panel
         chatTextArea = new JTextArea(20, 40);
@@ -133,11 +143,22 @@ public class chatRoom {
             String message;
             while ((message = in.readLine()) != null) {
                 final String receivedMessage = message;
-                SwingUtilities.invokeLater(() -> chatTextArea.append(receivedMessage + "\n"));
+                if (message.substring(0, 3).equals("//c")) {
+                    handleColorChange(message);
+                }else{
+                    SwingUtilities.invokeLater(() -> chatTextArea.append(receivedMessage + "\n"));
+                }
             }
         } catch (IOException e) {
             SwingUtilities.invokeLater(() -> chatTextArea.append("[SYSTEM]: Connection lost...\n"));
         }
+    }
+
+    private void handleColorChange(String message) {
+        String colorName = message.split(":")[1];
+
+        chatTextArea.setForeground(colorMap.get(colorName));
+
     }
 
     private void switchChat(int chatNum){

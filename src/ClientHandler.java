@@ -4,6 +4,7 @@ import java.net.Socket;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public class ClientHandler implements Runnable {
@@ -17,6 +18,7 @@ public class ClientHandler implements Runnable {
     private BufferedReader in;
     private String clientID;
     private int chatroom;
+    private Boolean active = true;
     public ClientHandler(Socket clientSocket,
                          ConcurrentHashMap<String, PrintWriter> clientWriters,
                          HashMap<String, ArrayList<String>> clients,
@@ -36,7 +38,7 @@ public class ClientHandler implements Runnable {
         login();
         while(true) {
             try {
-                if(in.ready()){
+                if(active && in.ready()){
                     HandleIncomingMessage();
                 }
             } catch (IOException e) {
@@ -119,7 +121,7 @@ public class ClientHandler implements Runnable {
         broadcastMessage(input);
     }
 
-    public void handleColourChange(String color){
+    public void  handleColourChange(String color){
         chatroomlock.readLock().lock(); // solution to chatroom concurrency problem - possibly make a copy of the list here and check if client is null?
         try {
             chatrooms.get(chatroom).forEach(client -> { // locked for reading, iterate through list of clients in the chatroom and send the message
@@ -135,6 +137,7 @@ public class ClientHandler implements Runnable {
     public void HandleExit() throws IOException {
         in.close();
         out.close();
+        clientSocket.close();
         chatroomlock.writeLock().lock(); // solution to chatroom concurrency problem
         try {
             clientWriters.remove(clientID); // chatroom is locked here as the user is exiting and needs to  be removed
@@ -142,6 +145,8 @@ public class ClientHandler implements Runnable {
         } finally {
             chatroomlock.writeLock().unlock();
         }
+        active = false;
+
     }
 
     public void handleOutgoingFile(String fileName) throws IOException {
@@ -150,7 +155,6 @@ public class ClientHandler implements Runnable {
         File file = new File("/Users/finnhealy/desktop/received_" + fileName);
         FileOutputStream fos = new FileOutputStream(file);
         Long fileSize = dis.readLong();
-        //clientSocket.getInputStream().read();
         System.out.println("reading file of size: " + fileSize);
         byte[] buffer = new byte[4096];
         int count;
