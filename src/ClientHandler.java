@@ -95,6 +95,7 @@ public class ClientHandler implements Runnable {
         if (input.contains("@file")) {
             String fileName = messageSplit[2];
             handleOutgoingFile(fileName);
+            return;
         }
 
         if(input.contains("@color")){
@@ -128,11 +129,12 @@ public class ClientHandler implements Runnable {
         } finally {
             chatroomlock.readLock().unlock();
         }
-        return;
+
     }
 
     public void HandleExit() throws IOException {
         in.close();
+        out.close();
         chatroomlock.writeLock().lock(); // solution to chatroom concurrency problem
         try {
             clientWriters.remove(clientID); // chatroom is locked here as the user is exiting and needs to  be removed
