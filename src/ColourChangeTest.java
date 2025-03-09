@@ -46,7 +46,6 @@ public class ColourChangeTest {
         for (Thread a : listenerThreads) {
             a.join();
         }
-        System.out.println(results);
         int size = 0;
         boolean testpass = CheckColorTest(results);
         if(testpass){
@@ -98,14 +97,13 @@ public class ColourChangeTest {
             for(int i = 0; i < 8; i++){
                 randomColour = helper.getRandom(colours);
                 out.println(id + " : @color : " + randomColour);
-                System.out.println("sent " + randomColour);
             }
 
         }catch (IOException e) {
             throw new RuntimeException(e);
         }
         try {
-            Thread.sleep(5000);
+            Thread.sleep(20000);
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }

@@ -167,8 +167,9 @@ public class chatRoom {
     }
 
     public static void main(String[] args) {
-        int username = (int)(Math.random() * 101);
-        SwingUtilities.invokeLater(() -> new chatRoom(String.valueOf(username), "localhost", 7));
+        String username = args[0];
+        String serverAddress = args[1];
+        SwingUtilities.invokeLater(() -> new chatRoom(username, serverAddress, 7));
 
     }
 }

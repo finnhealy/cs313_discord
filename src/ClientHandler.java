@@ -4,6 +4,7 @@ import java.net.Socket;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
@@ -19,22 +20,26 @@ public class ClientHandler implements Runnable {
     private String clientID;
     private int chatroom;
     private Boolean active = true;
+    private colourChangeHandler colourChangeHandler;
     public ClientHandler(Socket clientSocket,
                          ConcurrentHashMap<String, PrintWriter> clientWriters,
                          HashMap<String, ArrayList<String>> clients,
                          ArrayList<ArrayList<String>> chatrooms,
                          ArrayList<MessageHistory> history,
-                         ReentrantReadWriteLock chatroomlock) {
+                         ReentrantReadWriteLock chatroomlock,
+                         colourChangeHandler colourChangeHandler) {
         this.clientSocket = clientSocket;
         this.clientWriters = clientWriters;
         this.clients = clients;
         this.chatrooms = chatrooms;
         this.history = history;
         this.chatroomlock = chatroomlock;
+        this.colourChangeHandler = colourChangeHandler;
     }
 
     @Override
     public void run() {
+
         login();
         while(true) {
             try {
@@ -102,7 +107,8 @@ public class ClientHandler implements Runnable {
 
         if(input.contains("@color")){
             String color = messageSplit[2].trim();
-            handleColourChange(color);
+            colourChangeHandler.addToQueue(new ColorRequest(chatroom, color));
+            // handleColourChange(color);
             return;
         }
 
@@ -133,6 +139,19 @@ public class ClientHandler implements Runnable {
         }
 
     }
+
+    /*public void  safeHandleColourChange(String color){
+        while(true){
+            while (!colorChanges.isEmpty()){
+                handleColourChange(colorChanges.poll());
+            }
+            try {
+                Thread.sleep(300);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        }
+    }*/
 
     public void HandleExit() throws IOException {
         in.close();
