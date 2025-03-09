@@ -29,32 +29,7 @@ public class EchoClient {
                     userInput = stdIn.readLine(); // takes input from user
                     if (! userInput.equals("")) {
                         if(userInput.startsWith("@file")){
-                            String filePath = userInput.substring(6).trim();
-                            File file = new File(filePath);
-                            if(!file.exists()){
-                                System.out.println("File not found: " + filePath);
-                                continue;
-                            }
-                            String fileName = file.getName();
-                            out.println(userID + ":@file :" + fileName);
-                            System.out.println(userID + ":@file :" + fileName);
-                            DataOutputStream dos = new DataOutputStream(echoSocket.getOutputStream());
-                            dos.writeLong(file.length());
-                            dos.flush();
-
-                            FileInputStream fis = new FileInputStream(file);
-                            byte[] buffer = new byte[4096];
-                            int bytesRead;
-                            int count;
-                            while ((count = fis.read(buffer)) > 0)
-                            {
-                                dos.write(buffer, 0, count);
-                            }
-                            dos.flush();
-                            out.println("");
-                            out.flush();
-
-                            System.out.println("File sent: " + fileName + " (" + file.length() + " bytes)");
+                            handleOutgoingFile(userInput, userID, out, echoSocket);
                             continue;
                         }
                         out.println(userID + ": " + userInput); // prints it to server with the username
@@ -80,5 +55,35 @@ public class EchoClient {
             System.exit(1);
         }
 
+    }
+
+    public static void handleOutgoingFile(String userInput, String userID, PrintWriter out, Socket echoSocket) {
+        try {
+            String filePath = userInput.substring(6).trim();
+            File file = new File(filePath);
+            if (!file.exists()) {
+                System.out.println("File not found: " + filePath);
+                return;
+            }
+            String fileName = file.getName();
+            out.println(userID + ":@file :" + fileName);
+            System.out.println(userID + ":@file :" + fileName);
+            DataOutputStream dos = new DataOutputStream(echoSocket.getOutputStream());
+            dos.writeLong(file.length());
+            dos.flush();
+
+            FileInputStream fis = new FileInputStream(file);
+            byte[] buffer = new byte[4096];
+            int bytesRead;
+            int count;
+            while ((count = fis.read(buffer)) > 0) {
+                dos.write(buffer, 0, count);
+            }
+            dos.flush();
+            out.println("");
+            out.flush();
+        }catch(Exception e){
+            System.out.println("I/O Error");
+        }
     }
 }
