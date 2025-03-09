@@ -39,11 +39,6 @@ public class colourChangeHandler implements Runnable{
                     chatroomlock.readLock().unlock();
                 }
             }
-            try {
-                Thread.sleep(100);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
         }
     }
 }
