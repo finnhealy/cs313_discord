@@ -24,6 +24,8 @@ public class chatRoom {
     private JButton chat4Button;
     private JButton chat5Button;
     private JComboBox isAvailable;
+    private JLabel Title;
+    private JLabel usernameLabel;
     Map<String, Color> colorMap = new HashMap<>();
     private Socket socket;
     private PrintWriter out;
@@ -132,7 +134,6 @@ public class chatRoom {
             in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
 
             out.println(username);  //Sends name to server
-            out.println(username + ": @availability : " + "1" ); // tells server there is one more available user
             chatTextArea.append("yWelcome to the DISORD chatroom.\nYou have been automatically placed in chatroom 1. \nTo change chatroom, please use the buttons provided, or if using terminal, type //->CHATROOMNUMBER.\nTo send private messages please type @username before your message.\nPrivate messages display only to the target user.\nYou do not need to be in the same chatroom as the recipient.\n");
             new Thread(this::listenForMessages).start(); // thread for listening
 
@@ -182,6 +183,7 @@ public class chatRoom {
     private void switchChat(int chatNum){
         chatTextArea.setText("");
         out.println(username + ": //->" + chatNum);
+
     }
 
     public static void main(String[] args) {

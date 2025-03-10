@@ -70,6 +70,7 @@ public class ClientHandler implements Runnable {
             }
             clientWriters.put(clientID, out); // creates a new printwriter for the client and adds a new entry to the hashmap
             chatroom = 0; // automatically puts the client in chatroom 1
+            availabilities.get(chatroom).availabilityIncrease();
             chatroomlock.writeLock().lock(); // lock the chatroom for writing
             try{
                 chatrooms.get(chatroom).add(clientID); // solution to chatroom concurrnecy problem
@@ -209,6 +210,7 @@ public class ClientHandler implements Runnable {
     }
 
     public void handleChatroomChange(String message){
+        availabilities.get(chatroom).availabilityDecrease();
         chatroomlock.writeLock().lock(); // solution to chatroom concurrency problem
         try {
             chatrooms.get(chatroom).remove(clientID);
