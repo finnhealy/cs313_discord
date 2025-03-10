@@ -18,11 +18,13 @@ public class EchoServerWithThreads {
         ArrayList<MessageHistory> history = new ArrayList<>(); // arraylist that stores 5 history objects, each history object is the message history for one chatroom
         ReentrantReadWriteLock chatroomlock =  new ReentrantReadWriteLock(); // lock for chatroom arraylists, allows concurrent reads but not at the same time as a write.
         colourChangeHandler colourChangeHandler = new colourChangeHandler(clientWriters, chatrooms, chatroomlock);
+        ArrayList<AvailabilityDetails> availabilities = new ArrayList<AvailabilityDetails>();
         Thread c = new Thread(colourChangeHandler);
         c.start();
         for (int i = 0;i<5;i++){
             chatrooms.add(new ArrayList<String>());
             history.add(new MessageHistory()); // populates chatroom and history arrays
+            availabilities.add(new AvailabilityDetails());
         }
         try{
 
@@ -30,7 +32,7 @@ public class EchoServerWithThreads {
             System.out.println("[SYSTEM]: Connected to port" + portNumber);
             while (true){
                 Socket clientSocket = serverSocket.accept(); // this waits for each new client and continously accepts them
-                Thread t = new Thread(new src.ClientHandler(clientSocket, clientWriters, clients, chatrooms, history, chatroomlock, colourChangeHandler));
+                Thread t = new Thread(new src.ClientHandler(clientSocket, clientWriters, clients, chatrooms, history, chatroomlock, colourChangeHandler, availabilities));
                 t.start();
             }
         } catch (IOException e) {

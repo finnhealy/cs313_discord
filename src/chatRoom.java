@@ -3,12 +3,9 @@ package src;
 import javax.swing.*;
 import java.awt.*;
 import java.io.*;
-import java.lang.reflect.Field;
 import java.net.Socket;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.locks.Lock;
-import java.util.concurrent.locks.ReentrantLock;
 
 public class chatRoom {
     private JPanel mainPanel;
@@ -21,19 +18,18 @@ public class chatRoom {
     private JTextArea chatTextArea;  // JTextArea for displaying messages
     private JTextField messageTextField;  // User input field
     private JButton sendButton;
-    private JLabel Title;
-    private JLabel usernameLabel;
     private JButton chat1Button;
     private JButton chat2Button;
     private JButton chat3Button;
     private JButton chat4Button;
     private JButton chat5Button;
+    private JComboBox isAvailable;
     Map<String, Color> colorMap = new HashMap<>();
     private Socket socket;
     private PrintWriter out;
     private BufferedReader in;
     private String username;
-
+    private String availability = "Available";
     public chatRoom(String username, String serverAddress, int port) {
         this.username = username;
         colorMap.put("red", Color.RED);
@@ -43,6 +39,20 @@ public class chatRoom {
         colorMap.put("orange", Color.BLACK);
         colorMap.put("orange", Color.PINK);
 
+
+        isAvailable = new JComboBox<>(new String[]{"Available", "Unavailable"});
+
+        isAvailable.addActionListener(e -> {
+            if (!availability.equals((String) isAvailable.getSelectedItem())){
+                availability = (String) isAvailable.getSelectedItem();
+                if (availability.equals("Available")){
+                    out.println(username + ": @availability : " + "1" );
+                }else{
+                    out.println(username + ": @availability : " + "0" );
+                }
+            }
+
+        });
 
         // text area inside scroll panel
         chatTextArea = new JTextArea(20, 40);
@@ -70,8 +80,9 @@ public class chatRoom {
         chat3Button = new JButton("Chatroom 3");
         chat4Button = new JButton("Chatroom 4");
         chat5Button = new JButton("Chatroom 5");
-
+        //isAvailable = new JComboBox<>(new String[]{"Available", "Unavailable"});
         // attributes of southPanel
+        southPanel.add(isAvailable);
         southPanel.add(messageTextField);
         southPanel.add(sendButton);
 
@@ -83,6 +94,7 @@ public class chatRoom {
         westPanel.add(chat3Button);
         westPanel.add(chat4Button);
         westPanel.add(chat5Button);
+
 
         mainPanel.add(southPanel, BorderLayout.SOUTH);  // Add input area to the bottom of the window
         mainPanel.add(westPanel, BorderLayout.WEST);
@@ -120,7 +132,8 @@ public class chatRoom {
             in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
 
             out.println(username);  //Sends name to server
-            chatTextArea.append("Welcome to the DISORD chatroom.\nYou have been automatically placed in chatroom 1. \nTo change chatroom, please use the buttons provided, or if using terminal, type //->CHATROOMNUMBER.\nTo send private messages please type @username before your message.\nPrivate messages display only to the target user.\nYou do not need to be in the same chatroom as the recipient.\n");
+            out.println(username + ": @availability : " + "1" ); // tells server there is one more available user
+            chatTextArea.append("yWelcome to the DISORD chatroom.\nYou have been automatically placed in chatroom 1. \nTo change chatroom, please use the buttons provided, or if using terminal, type //->CHATROOMNUMBER.\nTo send private messages please type @username before your message.\nPrivate messages display only to the target user.\nYou do not need to be in the same chatroom as the recipient.\n");
             new Thread(this::listenForMessages).start(); // thread for listening
 
         } catch (IOException e) {
@@ -161,6 +174,11 @@ public class chatRoom {
 
     }
 
+
+    private void availabilityChange(){
+
+    }
+
     private void switchChat(int chatNum){
         chatTextArea.setText("");
         out.println(username + ": //->" + chatNum);
@@ -172,5 +190,7 @@ public class chatRoom {
         SwingUtilities.invokeLater(() -> new chatRoom(username, serverAddress, 7));
 
     }
+
+
 }
 

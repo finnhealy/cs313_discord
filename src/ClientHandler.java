@@ -21,13 +21,14 @@ public class ClientHandler implements Runnable {
     private int chatroom;
     private Boolean active = true;
     private colourChangeHandler colourChangeHandler;
+    private ArrayList<AvailabilityDetails> availabilities;
     public ClientHandler(Socket clientSocket,
                          ConcurrentHashMap<String, PrintWriter> clientWriters,
                          HashMap<String, ArrayList<String>> clients,
                          ArrayList<ArrayList<String>> chatrooms,
                          ArrayList<MessageHistory> history,
                          ReentrantReadWriteLock chatroomlock,
-                         colourChangeHandler colourChangeHandler) {
+                         colourChangeHandler colourChangeHandler, ArrayList<AvailabilityDetails> availabilities) {
         this.clientSocket = clientSocket;
         this.clientWriters = clientWriters;
         this.clients = clients;
@@ -35,6 +36,7 @@ public class ClientHandler implements Runnable {
         this.history = history;
         this.chatroomlock = chatroomlock;
         this.colourChangeHandler = colourChangeHandler;
+        this.availabilities = availabilities;
     }
 
     @Override
@@ -105,6 +107,18 @@ public class ClientHandler implements Runnable {
             return;
         }
 
+        if(input.contains("@availabilityRequest")){
+            displayAvailability();
+            return;
+        }
+
+        if(input.contains("@availability")){
+            handleAvailabilityChange(input);
+            return;
+        }
+
+
+
         if(input.contains("@color")){
             String color = messageSplit[2].trim();
             colourChangeHandler.addToQueue(new ColorRequest(chatroom, color));
@@ -127,6 +141,19 @@ public class ClientHandler implements Runnable {
         broadcastMessage(input);
     }
 
+    private void handleAvailabilityChange(String input) {
+        String upOrDown = input.split(":")[2].trim();
+        if (upOrDown.equals("1")) {
+            availabilities.get(chatroom).availabilityIncrease();
+        }else{
+            availabilities.get(chatroom).availabilityDecrease();
+        }
+    }
+
+    private void displayAvailability(){
+        out.println("The number of available users in your chatroom is " + availabilities.get(chatroom).getAvailability());
+    }
+
     public void  handleColourChange(String color){
         chatroomlock.readLock().lock(); // solution to chatroom concurrency problem - possibly make a copy of the list here and check if client is null?
         try {
@@ -140,18 +167,7 @@ public class ClientHandler implements Runnable {
 
     }
 
-    /*public void  safeHandleColourChange(String color){
-        while(true){
-            while (!colorChanges.isEmpty()){
-                handleColourChange(colorChanges.poll());
-            }
-            try {
-                Thread.sleep(300);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
-        }
-    }*/
+
 
     public void HandleExit() throws IOException {
         in.close();
