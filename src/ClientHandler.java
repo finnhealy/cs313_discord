@@ -123,7 +123,7 @@ public class ClientHandler implements Runnable {
         if(input.contains("@color")){
             String color = messageSplit[2].trim();
             colourChangeHandler.addToQueue(new ColorRequest(chatroom, color));
-            // handleColourChange(color);
+            //handleColourChange(color);
             return;
         }
 
