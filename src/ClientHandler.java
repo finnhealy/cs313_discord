@@ -4,8 +4,6 @@ import java.net.Socket;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public class ClientHandler implements Runnable {
@@ -70,7 +68,7 @@ public class ClientHandler implements Runnable {
             }
             clientWriters.put(clientID, out); // creates a new printwriter for the client and adds a new entry to the hashmap
             chatroom = 0; // automatically puts the client in chatroom 1
-            availabilities.get(chatroom).availabilityIncrease();
+            availabilities.get(chatroom).availabilityIncrease(); // when user joins increase availability by 1
             chatroomlock.writeLock().lock(); // lock the chatroom for writing
             try{
                 chatrooms.get(chatroom).add(clientID); // solution to chatroom concurrnecy problem
@@ -91,7 +89,8 @@ public class ClientHandler implements Runnable {
         System.out.println(input);
         String[] messageSplit = input.split(":");
 
-        if (input.equals("exit")) { // if they exit, remove client from hashmap and break, essentially ending the thread. 'finally' statement may be needed later to close resources?
+        if (messageSplit[1].trim().equals("exit")) { // if they exit, remove client from hashmap and break, essentially ending the thread. 'finally' statement may be needed later to close resources?
+            availabilities.get(chatroom).availabilityDecrease(); // when user joins increase availability by 1
             HandleExit();
             return;
         }
@@ -210,7 +209,6 @@ public class ClientHandler implements Runnable {
     }
 
     public void handleChatroomChange(String message){
-        availabilities.get(chatroom).availabilityDecrease();
         chatroomlock.writeLock().lock(); // solution to chatroom concurrency problem
         try {
             chatrooms.get(chatroom).remove(clientID);

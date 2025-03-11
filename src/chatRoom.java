@@ -176,13 +176,17 @@ public class chatRoom {
     }
 
 
-    private void availabilityChange(){
-
-    }
-
     private void switchChat(int chatNum){
+        if(availability.equals("Available")){
+            out.println(username + ": @availability : " + "0" ); // if user is available in the current chatroom, decrease availability by 1
+        }
+
         chatTextArea.setText("");
         out.println(username + ": //->" + chatNum);
+
+        if(availability.equals("Available")){
+            out.println(username + ": @availability : " + "1" ); // if user is available, increase availability by 1
+        }
 
     }
 
