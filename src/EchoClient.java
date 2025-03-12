@@ -82,8 +82,10 @@ public class EchoClient {
             dos.flush();
             out.println("");
             out.flush();
+            fis.close();
         }catch(Exception e){
             System.out.println("I/O Error");
         }
+
     }
 }

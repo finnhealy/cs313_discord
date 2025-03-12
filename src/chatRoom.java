@@ -38,8 +38,8 @@ public class chatRoom {
         colorMap.put("blue", Color.BLUE);
         colorMap.put("green", Color.GREEN);
         colorMap.put("orange", Color.ORANGE);
-        colorMap.put("orange", Color.BLACK);
-        colorMap.put("orange", Color.PINK);
+        colorMap.put("black", Color.BLACK);
+        colorMap.put("pink", Color.PINK);
 
 
         isAvailable = new JComboBox<>(new String[]{"Available", "Unavailable"});

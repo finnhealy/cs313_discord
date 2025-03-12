@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
+import src.helper;
 
 public class ClientHandler implements Runnable {
     private Socket clientSocket;
@@ -88,7 +89,10 @@ public class ClientHandler implements Runnable {
         String input = in.readLine();
         System.out.println(input);
         String[] messageSplit = input.split(":");
-
+        if (messageSplit.length < 2 || messageSplit[1].trim().isEmpty()) {
+            out.println("error, server should have recieved message of format username : message but message received was " + input);
+            return;
+        }
         if (messageSplit[1].trim().equals("exit")) { // if they exit, remove client from hashmap and break, essentially ending the thread. 'finally' statement may be needed later to close resources?
             availabilities.get(chatroom).availabilityDecrease(); // when user joins increase availability by 1
             HandleExit();
@@ -103,7 +107,7 @@ public class ClientHandler implements Runnable {
 
         if (input.contains("@file")) {
             String fileName = messageSplit[2];
-            handleOutgoingFile(fileName);
+            handleIncomingFile(fileName);
             return;
         }
 
@@ -120,6 +124,10 @@ public class ClientHandler implements Runnable {
 
 
         if(input.contains("@color")){
+            if(!helper.isValidColorChange(input)){
+                out.println("invalid color change request. request recieved: " + input);
+                return;
+            }
             String color = messageSplit[2].trim();
             colourChangeHandler.addToQueue(new ColorRequest(chatroom, color));
             //handleColourChange(color);
@@ -134,7 +142,11 @@ public class ClientHandler implements Runnable {
         }
 
         if (message.startsWith("//->")) {
-            handleChatroomChange(message);
+            if(!(helper.isValidChatroom(message.charAt(4)) && message.length() == 5 )){
+                out.println("invalid chatroom change request. request recieved: " + input);
+                return;
+            }
+            handleChatroomChange(message.charAt(4));
             return;
         }
 
@@ -142,6 +154,10 @@ public class ClientHandler implements Runnable {
     }
 
     private void handleAvailabilityChange(String input) {
+        if(!helper.isValidAvailabilityChange(input)){
+            out.println("invalid availability change request. request recieved: " + input);
+            return;
+        }
         String upOrDown = input.split(":")[2].trim();
         if (upOrDown.equals("1")) {
             availabilities.get(chatroom).availabilityIncrease();
@@ -184,7 +200,7 @@ public class ClientHandler implements Runnable {
 
     }
 
-    public void handleOutgoingFile(String fileName) throws IOException {
+    public void handleIncomingFile(String fileName) throws IOException {
         System.out.println("Receiving file: " + fileName);
         DataInputStream dis = new DataInputStream(clientSocket.getInputStream());
         File file = new File("/Users/finnhealy/desktop/received_" + fileName);
@@ -208,12 +224,11 @@ public class ClientHandler implements Runnable {
         }
     }
 
-    public void handleChatroomChange(String message){
+    public void handleChatroomChange(char number){
         chatroomlock.writeLock().lock(); // solution to chatroom concurrency problem
         try {
             chatrooms.get(chatroom).remove(clientID);
-            chatroom = message.charAt(4) - '0' - 1;
-            System.out.println(message.charAt(4));
+            chatroom = number - '0' - 1;
             System.out.println(chatroom);
             chatrooms.get(chatroom).add(clientID);
         } finally {
