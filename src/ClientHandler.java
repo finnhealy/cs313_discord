@@ -56,6 +56,7 @@ public class ClientHandler implements Runnable {
                     System.out.println("client " + clientID + " has crashed but has been handled properly");
                     HandleExit();
                 } catch (Exception ex) {
+                    System.out.println("another error occured when trying to do exit procedure, exit not handled properly");
                     throw new RuntimeException(ex);
                 }
                 throw new RuntimeException(e);

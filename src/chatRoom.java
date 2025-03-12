@@ -33,6 +33,7 @@ public class chatRoom {
     private String username;
     private String availability = "Available";
     public chatRoom(String username, String serverAddress, int port) {
+
         this.username = username;
         colorMap.put("red", Color.RED);
         colorMap.put("blue", Color.BLUE);
@@ -60,6 +61,8 @@ public class chatRoom {
         chatTextArea = new JTextArea(20, 40);
         chatTextArea.setEditable(false);  // Can't get changed
         chatScrollPane = new JScrollPane(chatTextArea);  // for scroll function
+        chatTextArea.setLineWrap(true);
+        chatTextArea.setWrapStyleWord(true);
 
         // Layout setup
         chatAreaPanel = new JPanel();  // middle panel for text
