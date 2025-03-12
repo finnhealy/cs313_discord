@@ -47,7 +47,17 @@ public class ClientHandler implements Runnable {
                 if(active && in.ready()){
                     HandleIncomingMessage();
                 }
-            } catch (IOException e) {
+            } catch (Exception e) {
+                System.out.println("exception caught");
+                System.out.println("error user " + clientID + " has disconnected");
+                System.out.println(e);
+                out.println("Error : you have been disconnected from the server");
+                try {
+                    System.out.println("client " + clientID + " has crashed but has been handled properly");
+                    HandleExit();
+                } catch (Exception ex) {
+                    throw new RuntimeException(ex);
+                }
                 throw new RuntimeException(e);
             }
         }
@@ -85,7 +95,7 @@ public class ClientHandler implements Runnable {
 
     }
 
-    public void HandleIncomingMessage() throws IOException {
+    public void HandleIncomingMessage() throws IOException, java.lang.ArrayIndexOutOfBoundsException {
         String input = in.readLine();
         System.out.println(input);
         String[] messageSplit = input.split(":");
