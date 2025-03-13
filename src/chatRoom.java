@@ -168,6 +168,8 @@ public class chatRoom {
         }if(message.contains("@recieveFile")){
             System.out.println("recieving file");
             recieveFile(message);
+        }if(message.contains("@sendFile")){
+            updateFileName(message);
         }
         chatTextArea.append(message + "\n");
     }
