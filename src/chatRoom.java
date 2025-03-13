@@ -199,7 +199,7 @@ public class chatRoom {
         String target  = messages[1];
         String portNumber = "5321";
         String filename = messages[2];
-        String output = "@recieveFile : " + target + " : " + hostAddress + " : " + portNumber + " : " + filename + " \n";
+        String output = "@recieveFile : " + target + " : " + hostAddress + " : " + portNumber + " : " + filename;
         return output;
     }
 
