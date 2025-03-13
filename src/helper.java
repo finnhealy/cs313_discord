@@ -68,4 +68,11 @@ public  class helper {
         return true;
     }
 
+    public static boolean isValidSenderRequest(String input) {
+        return true;
+    }
+
+    public static boolean isValidRecieverRequest(String input) {
+        return true;
+    }
 }

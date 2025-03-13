@@ -116,6 +116,16 @@ public class ClientHandler implements Runnable {
             System.out.println(chatrooms);
         }
 
+        if (input.contains("@sendFile")){ // this is a user requesting to swap metadata for private file trasnfer
+            handleSenderRequest(input);
+            return;
+        }
+
+        if(input.contains("@recieveFile")){
+            handleRecieverRequest(input);
+            return;
+        }
+
         if (input.contains("@file")) {
             String fileName = messageSplit[2];
             handleIncomingFile(fileName);
@@ -162,6 +172,35 @@ public class ClientHandler implements Runnable {
         }
 
         broadcastMessage(input);
+    }
+
+    private void handleRecieverRequest(String input) {
+        if(!helper.isValidRecieverRequest(input)){
+            out.println("invalid reciever request. request recieved: " + input);
+            return;
+        }
+        input = input.split(":", 2)[1].trim(); // splits the input after the first : to get rid of the clientID
+        String[] message = input.split(" : ");
+        String target = message[1].trim();
+        String address = message[2].trim();
+        String port = message[3].trim();
+        clientWriters.get(target).println(clientID + " : @recieveFile " + " : " + address + " : " + port); // send message to that recipent
+    }
+
+    private void handleSenderRequest(String input) {
+        if(!helper.isValidSenderRequest(input)){
+            out.println("invalid sender request. request recieved: " + input);
+            return;
+        }
+        input = input.split(":", 2)[1].trim(); // splits the input after the first : to get rid of the clientID
+        String[] message = input.split(" : "); // valid request of the form Sender : @sendFile : reciever : filepath
+        String reciever = message[1].trim();
+        String filePath = message[2].trim();
+        File file = new File(filePath);
+        String fileName = file.getName();
+        clientWriters.get(reciever).println(clientID + " : @sendFile " + " : " + fileName); // send message to that recipent
+
+
     }
 
     private void handleAvailabilityChange(String input) {

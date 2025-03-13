@@ -32,6 +32,7 @@ public class chatRoom {
     private BufferedReader in;
     private String username;
     private String availability = "Available";
+    private String filename;
     public chatRoom(String username, String serverAddress, int port) {
 
         this.username = username;
@@ -115,8 +116,20 @@ public class chatRoom {
 
 
         // Action Listeners
-        sendButton.addActionListener(e -> sendMessage()); // sends message
-        messageTextField.addActionListener(e -> sendMessage());  // sends with hitting enter
+        sendButton.addActionListener(e -> {
+            try {
+                sendMessage();
+            } catch (IOException ex) {
+                throw new RuntimeException(ex);
+            }
+        }); // sends message
+        messageTextField.addActionListener(e -> {
+            try {
+                sendMessage();
+            } catch (IOException ex) {
+                throw new RuntimeException(ex);
+            }
+        });  // sends with hitting enter
 
         // Connect to server
         connectToServer(serverAddress, port);
@@ -146,14 +159,33 @@ public class chatRoom {
         }
     }
 
-    private void sendMessage() {
+    private void sendMessage() throws IOException {
         String message = messageTextField.getText().trim();
+        System.out.println(message);
         if (!message.isEmpty()) {
             out.println(username + ": " + message);
             messageTextField.setText("");  // Clear text field
+        }if(message.contains("@recieveFile")){
+            System.out.println("recieving file");
+            recieveFile(message);
         }
         chatTextArea.append(message + "\n");
     }
+
+    private void updateFileName(String message) {
+        String[] messages = message.split(" : ");
+        filename = messages[2];
+    }
+
+    private void recieveFile(String message) throws IOException {
+        String[] messageParts = message.split(" : ");
+        String address = messageParts[2];
+        String port = messageParts[3];
+        String file = messageParts[4];
+        Thread t = new Thread(new src.FileReciever(Integer.parseInt(port), file));
+        t.start();
+    }
+
 
     private void listenForMessages() {
         try {
@@ -163,12 +195,36 @@ public class chatRoom {
                 if (message.substring(0, 3).equals("//c")) {
                     handleColorChange(message);
                 }else{
+                    if(message.contains("@sendFile")){
+                        handleIncomingSendRequest(message);
+                    }
+                    if(message.contains("@recieveFile")){
+                        handleIncomingRecieveRequest(message);
+                    }
                     SwingUtilities.invokeLater(() -> chatTextArea.append(receivedMessage + "\n"));
                 }
             }
         } catch (IOException e) {
             SwingUtilities.invokeLater(() -> chatTextArea.append("[SYSTEM]: Connection lost...\n"));
         }
+    }
+
+    private void handleIncomingSendRequest(String message) {
+        String[] messageParts = message.split(" : ");
+        filename = messageParts[2];
+        chatTextArea.append("Debug message: recieved filename as " + filename + "\n");
+
+    }
+
+    private void handleIncomingRecieveRequest(String message) throws IOException {
+        System.out.println("starting thread to recieve messages");
+        String[] messageParts = message.split(" : ");
+        String address = messageParts[2];
+        String port = messageParts[3];
+        System.out.println(address);
+        System.out.println(port);
+        Thread t = new Thread(new src.FileSender(address, Integer.parseInt(port), filename));
+        t.start();
     }
 
     private void handleColorChange(String message) {
