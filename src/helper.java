@@ -19,7 +19,7 @@ public  class helper {
         }catch(Exception e){
             number = 0;
         }
-        return number > 0 && number < 5;
+        return number > 0 && number <= 5;
     }
 
     public static String getRandom(String[] array) {
