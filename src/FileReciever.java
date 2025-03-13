@@ -42,6 +42,7 @@ public class FileReciever implements Runnable {
             DisplayImage displayimage = new DisplayImage(filePath);
         }
         serverSocket.close();
+
     }
 
     public static void main(String[] args) throws IOException {

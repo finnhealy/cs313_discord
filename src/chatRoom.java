@@ -176,12 +176,13 @@ public class chatRoom {
     private void sendMessage() throws IOException {
         String message = messageTextField.getText().trim();
         System.out.println(message);
+        if(message.contains("@recieveFile")){
+            System.out.println("recieving file");
+            recieveFile(message);
+        }
         if (!message.isEmpty()) {
             out.println(username + ": " + message);
             messageTextField.setText("");  // Clear text field
-        }if(message.contains("@recieveFile")){
-            System.out.println("recieving file");
-            recieveFile(message);
         }if(message.contains("@sendFile")){
             updateFileDetails(message);
         }
@@ -223,6 +224,7 @@ public class chatRoom {
                 }
             }
         } catch (IOException e) {
+            System.out.println(e.getMessage());
             SwingUtilities.invokeLater(() -> chatTextArea.append("[SYSTEM]: Connection lost...\n"));
         }
     }

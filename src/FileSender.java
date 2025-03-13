@@ -31,13 +31,13 @@ public class FileSender implements Runnable {
 
             FileInputStream fis = new FileInputStream(file);
             byte[] buffer = new byte[4096];
-            int bytesRead;
             int count;
             while ((count = fis.read(buffer)) > 0) {
                 dos.write(buffer, 0, count);
             }
             dos.flush();
             fis.close();
+            echoSocket.close();
         }catch(Exception e){
             System.out.println("I/O Error" + e);
         }
