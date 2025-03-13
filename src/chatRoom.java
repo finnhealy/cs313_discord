@@ -3,7 +3,10 @@ package src;
 import javax.swing.*;
 import java.awt.*;
 import java.io.*;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.UnknownHostException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -34,7 +37,17 @@ public class chatRoom {
     private String availability = "Available";
     private String filename;
     private String filetype;
+    private String hostAddress;
     public chatRoom(String username, String serverAddress, int port) {
+        Socket socket = new Socket();
+        try{
+            socket.connect(new InetSocketAddress("google.com", 80));
+            hostAddress = String.valueOf(socket.getLocalAddress());
+            System.out.println(hostAddress);
+        }catch(IOException e){
+            System.out.println("error occured when getting ip address " + e);
+        }
+
 
         this.username = username;
         colorMap.put("red", Color.RED);
@@ -178,15 +191,13 @@ public class chatRoom {
     private void updateFileDetails(String message) {
         String[] messages = message.split(" : ");
         filename = messages[2];
-        filetype = messages[3];
+        System.out.println("file details updated");
     }
 
     private void recieveFile(String message) throws IOException {
         String[] messageParts = message.split(" : ");
-        String address = messageParts[2];
         String port = messageParts[3];
         String file = messageParts[4];
-        filetype = messageParts[5];
         Thread t = new Thread(new src.FileReciever(Integer.parseInt(port), file, filetype));
         t.start();
     }
@@ -197,10 +208,12 @@ public class chatRoom {
             String message;
             while ((message = in.readLine()) != null) {
                 final String receivedMessage = message;
+                System.out.println(message);
                 if (message.substring(0, 3).equals("//c")) {
                     handleColorChange(message);
                 }else{
                     if(message.contains("@sendFile")){
+                        System.out.println("handling send request");
                         handleIncomingSendRequest(message);
                     }
                     if(message.contains("@recieveFile")){
@@ -217,6 +230,7 @@ public class chatRoom {
     private void handleIncomingSendRequest(String message) {
         String[] messageParts = message.split(" : ");
         filename = messageParts[2];
+        filetype = messageParts[3];
         chatTextArea.append("Debug message: recieved filename as " + filename + "\n");
 
     }

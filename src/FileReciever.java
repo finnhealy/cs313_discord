@@ -41,6 +41,7 @@ public class FileReciever implements Runnable {
             String filePath = "/Users/finnhealy/desktop/" + fileName;
             DisplayImage displayimage = new DisplayImage(filePath);
         }
+        serverSocket.close();
     }
 
     public static void main(String[] args) throws IOException {

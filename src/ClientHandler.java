@@ -196,9 +196,10 @@ public class ClientHandler implements Runnable {
         String[] message = input.split(" : "); // valid request of the form Sender : @sendFile : reciever : filepath
         String reciever = message[1].trim();
         String filePath = message[2].trim();
+        String imageType = message[3].trim();
         File file = new File(filePath);
         String fileName = file.getName();
-        clientWriters.get(reciever).println(clientID + " : @sendFile " + " : " + fileName); // send message to that recipent
+        clientWriters.get(reciever).println(clientID + " : @sendFile " + " : " + fileName + " : " + imageType); // send message to that recipent
 
 
     }

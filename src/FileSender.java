@@ -14,7 +14,6 @@ public class FileSender implements Runnable {
         echoSocket = new Socket(hostName, portNumber); // connects to server
         System.out.println("[SYSTEM]: Connected to " + hostName + ":" + portNumber);
         this.file = file;
-        PrintWriter out = new PrintWriter(echoSocket.getOutputStream(), true); // used to print to server
 
     }
 
@@ -38,10 +37,9 @@ public class FileSender implements Runnable {
                 dos.write(buffer, 0, count);
             }
             dos.flush();
-            out.flush();
             fis.close();
         }catch(Exception e){
-            System.out.println("I/O Error");
+            System.out.println("I/O Error" + e);
         }
 
     }
