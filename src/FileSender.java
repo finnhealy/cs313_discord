@@ -39,7 +39,7 @@ public class FileSender implements Runnable {
             fis.close();
             echoSocket.close();
         }catch(Exception e){
-            System.out.println("I/O Error" + e);
+            System.out.println("I/O Error" + e.getMessage());
         }
 
     }

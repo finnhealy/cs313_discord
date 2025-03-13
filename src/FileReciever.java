@@ -24,7 +24,7 @@ public class FileReciever implements Runnable {
         System.out.println("Client connected");
         System.out.println("Receiving file: " + fileName);
         DataInputStream dis = new DataInputStream(clientSocket.getInputStream());
-        File file = new File("/Users/finnhealy/desktop/" + fileName);
+        File file = new File(fileName);
         FileOutputStream fos = new FileOutputStream(file);
         Long fileSize = dis.readLong();
         System.out.println("reading file of size: " + fileSize);
@@ -38,7 +38,7 @@ public class FileReciever implements Runnable {
         fos.close();
         System.out.println("File received: " + file.getName());
         if (filetype.equals("image")){
-            String filePath = "/Users/finnhealy/desktop/" + fileName;
+            String filePath =  fileName;
             DisplayImage displayimage = new DisplayImage(filePath);
         }
         serverSocket.close();
@@ -54,6 +54,7 @@ public class FileReciever implements Runnable {
         try {
             handleIncomingFile(fileName, portNumber, filetype);
         } catch (IOException e) {
+            System.out.println(e.getMessage());
             throw new RuntimeException(e);
         }
     }

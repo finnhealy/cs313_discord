@@ -16,17 +16,22 @@ public class DisplayImage {
         DisplayImage image = new DisplayImage(args[0]);
     }
 
-    public DisplayImage(String filename) throws IOException {
-        BufferedImage image = ImageIO.read(new File(filename));
-        JFrame frame = new JFrame();
-        ImageIcon icon = new ImageIcon(image);
-        frame.setSize(image.getWidth(),image.getHeight());
-        frame.setLayout(new FlowLayout());
-        JLabel label = new JLabel();
+    public DisplayImage(String filename) {
+        try{
+            BufferedImage image = ImageIO.read(new File(filename));
+            JFrame frame = new JFrame();
+            ImageIcon icon = new ImageIcon(image);
+            frame.setSize(image.getWidth(),image.getHeight());
+            frame.setLayout(new FlowLayout());
+            JLabel label = new JLabel();
 
-        label.setIcon(icon);
-        frame.add(label);
-        frame.setVisible(true);
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            label.setIcon(icon);
+            frame.add(label);
+            frame.setVisible(true);
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        }catch(Exception e){
+            System.out.println(e.getMessage());
+        }
+
     }
 }
