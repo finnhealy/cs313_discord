@@ -42,7 +42,7 @@ public class chatRoom {
         Socket socket = new Socket();
         try{
             socket.connect(new InetSocketAddress("google.com", 80));
-            hostAddress = String.valueOf(socket.getLocalAddress());
+            hostAddress = String.valueOf(socket.getLocalAddress()).substring(1);
             System.out.println(hostAddress);
         }catch(IOException e){
             System.out.println("error occured when getting ip address " + e);
@@ -179,6 +179,11 @@ public class chatRoom {
         if(message.contains("@recieveFile")){
             System.out.println("recieving file");
             recieveFile(message);
+            message = addFileDetails(message);
+            out.println(username + ": " + message);
+            messageTextField.setText("");  // Clear text field
+            System.out.println(message);
+            return;
         }
         if (!message.isEmpty()) {
             out.println(username + ": " + message);
@@ -189,6 +194,15 @@ public class chatRoom {
         chatTextArea.append(message + "\n");
     }
 
+    private String addFileDetails(String message) {
+        String[] messages = message.split(" : ");
+        String target  = messages[1];
+        String portNumber = "5321";
+        String filename = messages[2];
+        String output = "@recieveFile : " + target + " : " + hostAddress + " : " + portNumber + " : " + filename + " \n";
+        return output;
+    }
+
     private void updateFileDetails(String message) {
         String[] messages = message.split(" : ");
         filename = messages[2];
@@ -197,8 +211,8 @@ public class chatRoom {
 
     private void recieveFile(String message) throws IOException {
         String[] messageParts = message.split(" : ");
-        String port = messageParts[3];
-        String file = messageParts[4];
+        String port = "5321";
+        String file = messageParts[2];
         Thread t = new Thread(new src.FileReciever(Integer.parseInt(port), file, filetype));
         t.start();
     }
