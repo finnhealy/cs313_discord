@@ -33,6 +33,7 @@ public class chatRoom {
     private String username;
     private String availability = "Available";
     private String filename;
+    private String filetype;
     public chatRoom(String username, String serverAddress, int port) {
 
         this.username = username;
@@ -169,14 +170,15 @@ public class chatRoom {
             System.out.println("recieving file");
             recieveFile(message);
         }if(message.contains("@sendFile")){
-            updateFileName(message);
+            updateFileDetails(message);
         }
         chatTextArea.append(message + "\n");
     }
 
-    private void updateFileName(String message) {
+    private void updateFileDetails(String message) {
         String[] messages = message.split(" : ");
         filename = messages[2];
+        filetype = messages[3];
     }
 
     private void recieveFile(String message) throws IOException {
@@ -184,7 +186,8 @@ public class chatRoom {
         String address = messageParts[2];
         String port = messageParts[3];
         String file = messageParts[4];
-        Thread t = new Thread(new src.FileReciever(Integer.parseInt(port), file));
+        filetype = messageParts[5];
+        Thread t = new Thread(new src.FileReciever(Integer.parseInt(port), file, filetype));
         t.start();
     }
 
