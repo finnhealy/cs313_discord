@@ -1,5 +1,6 @@
 package src;
 
+import java.awt.*;
 import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -40,6 +41,9 @@ public class FileReciever implements Runnable {
         if (filetype.equals("image")){
             String filePath =  fileName;
             DisplayImage displayimage = new DisplayImage(filePath);
+        }if(filetype.equals("video")){
+            Desktop.getDesktop().open(new File(fileName));
+
         }
         serverSocket.close();
 
