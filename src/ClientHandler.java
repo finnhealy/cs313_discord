@@ -126,11 +126,7 @@ public class ClientHandler implements Runnable {
             return;
         }
 
-        if (input.contains("@file")) {
-            String fileName = messageSplit[2];
-            handleIncomingFile(fileName);
-            return;
-        }
+
 
         if(input.contains("@availabilityRequest")){
             displayAvailability();
@@ -249,24 +245,6 @@ public class ClientHandler implements Runnable {
         }
         active = false;
 
-    }
-
-    public void handleIncomingFile(String fileName) throws IOException {
-        System.out.println("Receiving file: " + fileName);
-        DataInputStream dis = new DataInputStream(clientSocket.getInputStream());
-        File file = new File("/Users/finnhealy/desktop/received_" + fileName);
-        FileOutputStream fos = new FileOutputStream(file);
-        Long fileSize = dis.readLong();
-        System.out.println("reading file of size: " + fileSize);
-        byte[] buffer = new byte[4096];
-        int count;
-        int totalRead = 0;
-        while (totalRead < fileSize && (count = dis.read(buffer)) > 0) {
-            fos.write(buffer, 0, count);
-            totalRead += count;
-        }
-        fos.close();
-        System.out.println("File received: " + file.getName());
     }
 
     public void sendPrivateMessage(String message, String targetClient) throws IOException {
