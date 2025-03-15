@@ -21,6 +21,7 @@ public class VideoReciever {
 
     public void StreamVideo(){
         try {
+            boolean frameSizeSet = false;
             // Set up the UDP socket to listen on port 6000
             DatagramSocket socket = new DatagramSocket(port);
             byte[] buffer = new byte[65536];  // Buffer size to receive UDP packets
@@ -37,6 +38,7 @@ public class VideoReciever {
             BufferedImage image;
             byte[] imageData;
             ByteArrayInputStream bais;
+
             while (true) {
                 // Receive the UDP packet with the frame data
                 socket.receive(packet);
@@ -47,7 +49,10 @@ public class VideoReciever {
                 int packetLength = packet.getLength();
                 // Convert the byte array into a BufferedImage
                 image = ImageIO.read(bais);
-
+                if(!frameSizeSet){
+                    frame.setSize(image.getWidth(), image.getHeight());
+                    frameSizeSet = true;
+                }
                 if (image != null) {
                     // Display the image on the JFrame
                     label.setIcon(new ImageIcon(image));

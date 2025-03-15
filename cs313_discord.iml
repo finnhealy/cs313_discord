@@ -8,5 +8,6 @@
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="library" exported="" name="bytedeco.javacv.platform" level="project" />
+    <orderEntry type="library" exported="" name="github.sarxos.webcam.capture" level="project" />
   </component>
 </module>
