@@ -55,11 +55,16 @@ public class FileReciever implements Runnable {
 
     @Override
     public void run() {
-        try {
-            handleIncomingFile(fileName, portNumber, filetype);
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
-            throw new RuntimeException(e);
+        if(filetype.equals("video")){
+            VideoReciever v = new VideoReciever(portNumber);
+            v.StreamVideo();
+        }else{
+            try {
+                handleIncomingFile(fileName, portNumber, filetype);
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+                throw new RuntimeException(e);
+            }
         }
     }
 }

@@ -206,6 +206,7 @@ public class chatRoom {
     private void updateFileDetails(String message) {
         String[] messages = message.split(" : ");
         filename = messages[2];
+        filetype = messages[3];
         System.out.println("file details updated");
     }
 
@@ -259,7 +260,7 @@ public class chatRoom {
         System.out.println(address);
         System.out.println(port);
         System.out.println(filetype);
-        Thread t = new Thread(new src.FileSender(address, Integer.parseInt(port), filename));
+        Thread t = new Thread(new src.FileSender(address, Integer.parseInt(port), filename, filetype));
         t.start();
     }
 
