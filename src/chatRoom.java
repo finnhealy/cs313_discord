@@ -258,6 +258,7 @@ public class chatRoom {
         String port = messageParts[3];
         System.out.println(address);
         System.out.println(port);
+        System.out.println(filetype);
         Thread t = new Thread(new src.FileSender(address, Integer.parseInt(port), filename));
         t.start();
     }
