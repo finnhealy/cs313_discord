@@ -78,7 +78,7 @@ public class VideoSender {
 
                 // Check if the image data is too large for a single UDP packet
                 if (imageData.length > 65507) {  // Max UDP payload size (65,535 - 28 bytes for header)
-                    System.out.println("Image data too large for UDP packet. Skipping frame.");
+                    System.out.println("Image data too large for UDP packet. Skipping frame. size was " + imageData.length);
                     continue;
                 }
 
