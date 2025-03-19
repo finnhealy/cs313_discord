@@ -1,5 +1,7 @@
 package src;
 
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
@@ -11,6 +13,7 @@ import java.io.ByteArrayInputStream;
 
 public class VideoReciever {
     int port;
+    boolean running = true;
     public VideoReciever(int port) {
         this.port = port;
     }
@@ -29,7 +32,15 @@ public class VideoReciever {
 
             // Create a JFrame to display the video
             JFrame frame = new JFrame("Received Webcam Stream");
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
+            frame.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosing(WindowEvent e) {
+                    System.out.println("Cleaning up resources before closing...");
+                    running = false;
+                }
+            });
+
             frame.setSize(640, 480);
             frame.setVisible(true);
 
@@ -39,7 +50,7 @@ public class VideoReciever {
             byte[] imageData;
             ByteArrayInputStream bais;
 
-            while (true) {
+            while (running) {
                 // Receive the UDP packet with the frame data
                 socket.receive(packet);
 
@@ -62,6 +73,7 @@ public class VideoReciever {
                     System.out.println("Failed to decode image.");
                 }
             }
+            socket.close();
 
         } catch (Exception e) {
             e.printStackTrace();

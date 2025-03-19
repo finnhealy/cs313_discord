@@ -15,8 +15,9 @@ or if used improperly e.g. private message to client that does not exist.
 //->X (changes the user to chatroom X, 1 <= x <= 5)
 @X message (sends message to user X)
 @color : X (changes color to X for all users) - Still in development
-@file filename (sends a file to the server) on echoclient
-@sendFile : targetUser : filepath (initiates request to the server)
+@sendFile : targetUser : filepath : filetype (initiates request to the server) (filetype can be image, video or livevideo)
+@recieveFile : targetUser : filepath (if its a live video just put filepath "NA")
+
 exit
 
 

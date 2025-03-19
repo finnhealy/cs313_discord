@@ -38,6 +38,9 @@ public class chatRoom {
     private String filename;
     private String filetype;
     private String hostAddress;
+    private boolean initiatedWebcamRequest;
+    private String webcamFriend;
+    private String webcamAddress;
     public chatRoom(String username, String serverAddress, int port) {
         Socket socket = new Socket();
         try{
@@ -175,7 +178,7 @@ public class chatRoom {
 
     private void sendMessage() throws IOException {
         String message = messageTextField.getText().trim();
-        System.out.println(message);
+        System.out.println("sent" + message);
         if(message.contains("@recieveFile")){
             System.out.println("recieving file");
             recieveFile(message);
@@ -183,7 +186,28 @@ public class chatRoom {
             out.println(username + ": " + message);
             messageTextField.setText("");  // Clear text field
             System.out.println(message);
+            chatTextArea.append(message + "\n");
             return;
+        }if(message.contains("@webcamRecieve")){
+            initiatedWebcamRequest = false;
+            System.out.println("sent webcam recieve request, starting webcam");
+            message = addWebcamDetails(message);
+            updateWebcamRecieveDetails(message);
+            startWebcam(webcamAddress);
+            out.println(username + ": " + message);
+            messageTextField.setText("");  // Clear text field
+            chatTextArea.append(message + "\n");
+            return;
+        }if(message.contains("@webcamSend")){
+            initiatedWebcamRequest = true;
+            System.out.println("sent webcam send request, starting webcam");
+            message = addWebcamDetails(message);
+            updateWebcamRecieveDetails(message);
+            out.println(username + ": " + message);
+            messageTextField.setText("");  // Clear text field
+            chatTextArea.append(message + "\n");
+            return;
+
         }
         if (!message.isEmpty()) {
             out.println(username + ": " + message);
@@ -194,6 +218,11 @@ public class chatRoom {
         chatTextArea.append(message + "\n");
     }
 
+    private String addWebcamDetails(String message) {
+        String output = message + " : " + hostAddress;
+        return output;
+    }
+
     private String addFileDetails(String message) {
         String[] messages = message.split(" : ");
         String target  = messages[1];
@@ -201,6 +230,16 @@ public class chatRoom {
         String filename = messages[2];
         String output = "@recieveFile : " + target + " : " + hostAddress + " : " + portNumber + " : " + filename;
         return output;
+    }
+
+
+    private void updateWebcamRecieveDetails(String message) {
+        String[] messageSplit = message.split(":");
+        webcamFriend = messageSplit[1].trim();
+    }
+
+    private void startWebcam(String address) {
+        webcam w = new webcam(initiatedWebcamRequest, address);
     }
 
     private void updateFileDetails(String message) {
@@ -224,7 +263,7 @@ public class chatRoom {
             String message;
             while ((message = in.readLine()) != null) {
                 final String receivedMessage = message;
-                System.out.println(message);
+                System.out.println("recieved: " + message);
                 if (message.substring(0, 3).equals("//c")) {
                     handleColorChange(message);
                 }else{
@@ -234,6 +273,11 @@ public class chatRoom {
                     }
                     if(message.contains("@recieveFile")){
                         handleIncomingRecieveRequest(message);
+                    }if(message.contains("@webcamRecieve")){
+                        System.out.println("recieved webcam recieve request, starting webcam");
+                        startWebcam(message.split(":")[2].trim());
+                    }if(message.contains("@webcamSend")){
+                        webcamAddress  = message.split(":")[2].trim();
                     }
                     SwingUtilities.invokeLater(() -> chatTextArea.append(receivedMessage + "\n"));
                 }
@@ -263,6 +307,8 @@ public class chatRoom {
         Thread t = new Thread(new src.FileSender(address, Integer.parseInt(port), filename, filetype));
         t.start();
     }
+
+
 
     private void handleColorChange(String message) {
         String colorName = message.split(":")[1];

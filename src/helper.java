@@ -73,6 +73,36 @@ public  class helper {
         return true;
     }
 
+    public static boolean isValidWebcamSendRequest(String input) {
+        try{
+            String[] messageSplit = input.split(":");
+            if(messageSplit.length != 4){
+                return false;
+            }
+            if(!messageSplit[1].trim().equals("@webcamSend")){
+                return false;
+            }
+        }catch(Exception e){
+            return false;
+        }
+        return true;
+    }
+
+    public static boolean isValidWebcamRecieveRequest(String input) {
+        try{
+            String[] messageSplit = input.split(":");
+            if(messageSplit.length != 4){
+                return false;
+            }
+            if(!messageSplit[1].trim().equals("@webcamRecieve")){
+                return false;
+            }
+        }catch(Exception e){
+            return false;
+        }
+        return true;
+    }
+
     public static boolean isValidRecieverRequest(String input) {
         return true;
     }

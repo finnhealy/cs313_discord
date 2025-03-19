@@ -133,6 +133,13 @@ public class ClientHandler implements Runnable {
             return;
         }
 
+        if(input.contains("@webcamSend")){
+            handleWebcamInitiator(input);
+        }
+        if(input.contains("@webcamRecieve")){
+            handleWebcamRecipient(input);
+        }
+
         if(input.contains("@availability")){
             handleAvailabilityChange(input);
             return;
@@ -168,6 +175,30 @@ public class ClientHandler implements Runnable {
         }
 
         broadcastMessage(input);
+    }
+
+    private void handleWebcamRecipient(String input) {
+        if(!helper.isValidWebcamRecieveRequest(input)){
+            out.println("invalid webcam recieve request. request recieved: " + input);
+            return;
+        }
+        String[] messageSplit = input.split(":");
+        String target = messageSplit[2].trim();
+        String address = messageSplit[3].trim();
+        clientWriters.get(target).println("@webcamRecieve" + " : " + clientID + " : " + address); // send message to that recipent
+
+    }
+
+    private void handleWebcamInitiator(String input) {
+        if(!helper.isValidWebcamSendRequest(input)){
+            out.println("invalid webcam Send request. request recieved: " + input);
+            return;
+        }
+        String[] messageSplit = input.split(":");
+        String target = messageSplit[2].trim();
+        String address = messageSplit[3].trim();
+        clientWriters.get(target).println("@webcamSend" + " : " + clientID + " : " + address); // send message to that recipent
+
     }
 
     private void handleRecieverRequest(String input) {

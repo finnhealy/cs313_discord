@@ -58,7 +58,7 @@ public class FileSender implements Runnable {
 
     @Override
     public void run() {
-        if (fileType.equals("video")){
+        if (fileType.equals("livevideo")){
             System.out.println("video detected as file type to be sent, ");
             VideoSender v = new VideoSender(port, hostName, file );
             v.SendVideo();
