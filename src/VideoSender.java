@@ -18,8 +18,9 @@ public class VideoSender {
         this.hostAddress = address;
         this.filepath = filepath;
     }
+
     public static void main(String[] args) {
-        VideoSender videosender = new VideoSender(6000, "127.0.0.1", "/Users/finnhealy/Desktop/top gear specials/boliviaSpecial.mp4");
+        VideoSender videosender = new VideoSender(6001, "127.0.0.1", "/Users/finnhealy/Desktop/top gear specials/boliviaSpecial.mp4");
         videosender.SendVideo();
     }
 

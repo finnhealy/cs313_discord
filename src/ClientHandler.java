@@ -20,14 +20,14 @@ public class ClientHandler implements Runnable {
     private int chatroom;
     private Boolean active = true;
     private colourChangeHandler colourChangeHandler;
-    private ArrayList<AvailabilityDetails> availabilities;
+    private ArrayList<BrokenAvailabilityDetails> availabilities;
     public ClientHandler(Socket clientSocket,
                          ConcurrentHashMap<String, PrintWriter> clientWriters,
                          HashMap<String, ArrayList<String>> clients,
                          ArrayList<ArrayList<String>> chatrooms,
                          ArrayList<MessageHistory> history,
                          ReentrantReadWriteLock chatroomlock,
-                         colourChangeHandler colourChangeHandler, ArrayList<AvailabilityDetails> availabilities) {
+                         colourChangeHandler colourChangeHandler, ArrayList<BrokenAvailabilityDetails> availabilities) {
         this.clientSocket = clientSocket;
         this.clientWriters = clientWriters;
         this.clients = clients;

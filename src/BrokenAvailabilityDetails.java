@@ -5,6 +5,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class BrokenAvailabilityDetails {
     private int usersAvailable;
     public BrokenAvailabilityDetails() {
+
         usersAvailable = 0;
     }
 

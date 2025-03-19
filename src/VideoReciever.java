@@ -15,7 +15,7 @@ public class VideoReciever {
         this.port = port;
     }
     public static void main(String[] args) {
-        VideoReciever video = new VideoReciever(6000);
+        VideoReciever video = new VideoReciever(6001);
         video.StreamVideo();
     }
 

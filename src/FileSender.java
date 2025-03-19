@@ -20,6 +20,7 @@ public class FileSender implements Runnable {
         this.hostName = hostName;
     }
 
+
     public static void handleOutgoingFile(String filePath, PrintWriter out, Socket echoSocket, String fileType, String hostName, int port) {
         try {
             echoSocket = new Socket(hostName, port); // connects to server

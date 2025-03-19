@@ -28,7 +28,7 @@ public class availabilityTest {
             a.join();
         }
         try {
-            Thread.sleep(20000);
+            Thread.sleep(30000);
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
@@ -45,7 +45,7 @@ public class availabilityTest {
 
     public String getAvailability(int id){
         try {
-            Socket echoSocket = new Socket("localhost", 7); // connects to server
+            Socket echoSocket = new Socket("localhost", 1234); // connects to server
             BufferedReader in = new BufferedReader(new InputStreamReader(echoSocket.getInputStream())); // used to get input from server
             PrintWriter out = new PrintWriter(echoSocket.getOutputStream(), true); // used to print to server
             String username = "Sender_" + id;
@@ -63,17 +63,17 @@ public class availabilityTest {
 
     public void Sender(int id) {
         try {
-            Socket echoSocket = new Socket("localhost", 7); // connects to server
+            Socket echoSocket = new Socket("localhost", 1234); // connects to server
             BufferedReader in = new BufferedReader(new InputStreamReader(echoSocket.getInputStream())); // used to get input from server
             PrintWriter out = new PrintWriter(echoSocket.getOutputStream(), true); // used to print to server
             String username = "Sender_" + id;
             out.println(username);
-            for(int i = 0; i < 100; i++){
+            for(int i = 0; i < 150; i++){
                 out.println(username + ": @availability : " + "1" ); // Increase availability 20 times
-            }
-            for(int i = 0; i < 100; i++){
                 out.println(username + ": @availability : " + "0" ); // Decrease availability 20 times
+
             }
+
             out.println(username + " : exit");
 
 
