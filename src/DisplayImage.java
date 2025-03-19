@@ -28,7 +28,7 @@ public class DisplayImage {
             label.setIcon(icon);
             frame.add(label);
             frame.setVisible(true);
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         }catch(Exception e){
             System.out.println(e.getMessage());
         }

@@ -64,7 +64,7 @@ public class ColourChangeTest {
         // get set up to listen for messages
         List<String> input = new ArrayList<>();
         try{
-            Socket echoSocket = new Socket("localhost", 7); // connects to server
+            Socket echoSocket = new Socket("localhost", 1234); // connects to server
             BufferedReader in = new BufferedReader(new InputStreamReader(echoSocket.getInputStream())); // used to get input from server
             PrintWriter out = new PrintWriter(echoSocket.getOutputStream(), true); // used to print to server
             out.println("Listener_" + id);
@@ -90,7 +90,7 @@ public class ColourChangeTest {
         String randomColour;
 
         try {
-            Socket echoSocket = new Socket("localhost", 7); // connects to server
+            Socket echoSocket = new Socket("localhost", 1234); // connects to server
             BufferedReader in = new BufferedReader(new InputStreamReader(echoSocket.getInputStream())); // used to get input from server
             PrintWriter out = new PrintWriter(echoSocket.getOutputStream(), true); // used to print to server
             out.println("Sender_" + id);

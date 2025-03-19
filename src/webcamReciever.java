@@ -30,7 +30,7 @@ public class webcamReciever implements Runnable {
 
             // Create a JFrame to display the video
             JFrame frame = new JFrame("Received Webcam Stream");
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
             frame.setSize(640, 480);
             frame.setVisible(true);
 
