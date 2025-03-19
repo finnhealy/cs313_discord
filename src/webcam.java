@@ -14,10 +14,10 @@ public class webcam {
             this.recievePort = 6001;
         }
         System.out.println("starting webcam request using sendport : " + sendPort + " recievePort : " + recievePort + " address : " + address);
-        //Thread r = new Thread(new src.webcamReciever(recievePort));
-        //r.start();
-       // Thread s = new Thread(new src.webcamSender(sendPort, "localhost"));
-        //s.start();
+        Thread r = new Thread(new src.webcamReciever(recievePort));
+        r.start();
+        Thread s = new Thread(new src.webcamSender(sendPort, "localhost"));
+        s.start();
     }
 
     public static void main(String[] args){
