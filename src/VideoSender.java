@@ -19,19 +19,19 @@ public class VideoSender {
         this.filepath = filepath;
     }
     public static void main(String[] args) {
-        VideoSender videosender = new VideoSender(6000, "127.0.0.1", "/Users/finnhealy/Desktop/top gear specials/boliviaSpecial.mp4");
+        VideoSender videosender = new VideoSender(6000, "10.12.105.99", "/Users/finnhealy/Desktop/top gear specials/boliviaSpecial.mp4");
         videosender.SendVideo();
     }
 
     public void SendVideo(){
-        FFmpegFrameGrabber grabber = null;  // this is used  to grab frames from video
+        OpenCVFrameGrabber grabber = null;  // this is used  to grab frames from video
         DatagramSocket socket = null;
         ByteArrayOutputStream baos;
         BufferedImage image;
         long elapsedTime;
         long sleepTime;
         try {
-            grabber = new FFmpegFrameGrabber(filepath);  // path to video file
+            grabber = new OpenCVFrameGrabber(0);  // path to video file
             grabber.start();
 
             System.out.println("Video Width: " + grabber.getImageWidth());
