@@ -55,7 +55,7 @@ public class FileReciever implements Runnable {
 
     @Override
     public void run() {
-        if(filetype.equals("video")){
+        if(filetype.equals("livevideo")){
             VideoReciever v = new VideoReciever(portNumber);
             v.StreamVideo();
         }else{
