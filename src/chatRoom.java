@@ -2,6 +2,8 @@ package src;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.io.*;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -154,6 +156,13 @@ public class chatRoom {
         // Create JFrame
         JFrame frame = new JFrame("Chat Room - " + username);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                System.out.println("User closed chatroom. cleaning up");
+                out.println(username + " : exit"); // sends message to server to remove that client
+            }
+        });
         frame.add(mainPanel);
         frame.pack();
         frame.setLocationRelativeTo(null);  // Center window on screen
@@ -282,7 +291,8 @@ public class chatRoom {
                         handleIncomingRecieveRequest(message);
                     }if(message.contains("@webcamRecieve")){
                         System.out.println("recieved webcam recieve request, starting webcam");
-                        startWebcam(message.split(":")[2].trim());
+                        webcamAddress  = message.split(":")[2].trim();
+                        startWebcam(webcamAddress);
                     }if(message.contains("@webcamSend")){
                         webcamAddress  = message.split(":")[2].trim();
                     }
