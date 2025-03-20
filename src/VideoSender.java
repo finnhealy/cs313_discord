@@ -20,7 +20,7 @@ public class VideoSender {
     }
 
     public static void main(String[] args) {
-        VideoSender videosender = new VideoSender(6001, "127.0.0.1", "/Users/finnhealy/Desktop/top gear specials/boliviaSpecial.mp4");
+        VideoSender videosender = new VideoSender(6001, "127.0.0.1", "/Users/finnhealy/Downloads/test.mp4");
         videosender.SendVideo();
     }
 
@@ -34,6 +34,10 @@ public class VideoSender {
         try {
             grabber = new FFmpegFrameGrabber(filepath);  // path to video file
             grabber.start();
+            if (grabber.getImageWidth() > 640 || grabber.getImageHeight() > 360) {
+               grabber.setImageWidth(640);
+                grabber.setImageHeight(360);
+            }
 
             System.out.println("Video Width: " + grabber.getImageWidth());
             System.out.println("Video Height: " + grabber.getImageHeight());
@@ -67,6 +71,8 @@ public class VideoSender {
 
                 // Convert the frame to a BufferedImage
                 image = converter.getBufferedImage(frame);
+
+
                 if (image == null) {
                     System.out.println("Failed to convert frame to image.");
                     continue;

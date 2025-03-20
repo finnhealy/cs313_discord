@@ -43,7 +43,7 @@ public class VideoReciever {
 
             frame.setSize(640, 480);
             frame.setVisible(true);
-
+            frame.setResizable(false);
             JLabel label = new JLabel();
             frame.getContentPane().add(label, BorderLayout.CENTER);
             BufferedImage image;
