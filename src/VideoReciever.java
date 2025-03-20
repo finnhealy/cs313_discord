@@ -46,7 +46,7 @@ public class VideoReciever { // this is a class to recieve a live video
             JLabel label = new JLabel();
             frame.getContentPane().add(label, BorderLayout.CENTER);
             BufferedImage image;
-            byte[] imageData;
+            byte[] Data;
             ByteArrayInputStream bais;
 
             while (running) {
@@ -54,23 +54,28 @@ public class VideoReciever { // this is a class to recieve a live video
                 socket.receive(packet);
 
                 // Get the image data from the received packet
-                imageData = packet.getData();
-                bais = new ByteArrayInputStream(imageData);
+                Data = packet.getData();
+                bais = new ByteArrayInputStream(Data);
                 int packetLength = packet.getLength();
                 // Convert the byte array into a BufferedImage
-                image = ImageIO.read(bais);
-                if(!frameSizeSet){ // if frame size hasnt been set yet set it to image width and height
-                    frame.setSize(image.getWidth(), image.getHeight());
-                    frameSizeSet = true;
+                int frameType = bais.read();
+                if(frameType == 0){
+                    System.out.println("Frame type: " + frameType);
+                    image = ImageIO.read(bais);
+                    if(!frameSizeSet){ // if frame size hasnt been set yet set it to image width and height
+                        frame.setSize(image.getWidth(), image.getHeight());
+                        frameSizeSet = true;
+                    }
+                    if (image != null) {
+                        // Display the image on the JFrame
+                        label.setIcon(new ImageIcon(image));
+                        frame.repaint();
+                        System.out.println("Frame received: " + packetLength + " bytes");
+                    } else {
+                        System.out.println("Failed to decode image.");
+                    }
                 }
-                if (image != null) {
-                    // Display the image on the JFrame
-                    label.setIcon(new ImageIcon(image));
-                    frame.repaint();
-                    System.out.println("Frame received: " + packetLength + " bytes");
-                } else {
-                    System.out.println("Failed to decode image.");
-                }
+
             }
             socket.close();
 
