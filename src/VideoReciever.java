@@ -74,6 +74,8 @@ public class VideoReciever { // this is a class to recieve a live video
                     } else {
                         System.out.println("Failed to decode image.");
                     }
+                }else if(frameType == 1){
+                    System.out.println("Audio frame recieved");
                 }
 
             }

@@ -70,7 +70,7 @@ public class VideoSender {
                     break;
                 }
                 if (frame.image != null) {
-                    image = converter.getBufferedImage(frame);                 // Convert the frame to a BufferedImage
+                    image = converter.getBufferedImage(frame);  // Convert the frame to a BufferedImage
                     if (image == null) {
                         System.out.println("Failed to convert frame to image.");
                         continue;
@@ -81,7 +81,7 @@ public class VideoSender {
                     ImageIO.write(image, "JPEG", baos);
                     imageData = baos.toByteArray();
                     // Check if the image data is too large for a single UDP packet
-                    if (imageData.length > 65507) {  // Max UDP payload size (65,535 - 28 bytes for header)
+                    if (imageData.length > 65507) {  // Max UDP size
                         System.out.println("Image data too large for UDP packet. Skipping frame. size was " + imageData.length);
                         continue;
                     }
@@ -102,22 +102,13 @@ public class VideoSender {
                     startTime = System.currentTimeMillis();
                 }if(frame.samples != null){
                     System.out.println("audio samples sent");
-                    baos = new ByteArrayOutputStream(); // we are writing the image to a bytearrayoutput stream then converting to a normal bytearray
-                    baos.write(1);
+                    baos = new ByteArrayOutputStream(); // we are writing the audio to a bytearrayoutput stream then converting to a normal bytearray
+                    baos.write(1); // writing a 1 so that the reciever knows its audio
                     audioData = baos.toByteArray();
                     packet = new DatagramPacket(audioData, audioData.length, serverAddress, port);
                     socket.send(packet);
 
                 }
-
-
-
-
-
-
-
-
-
 
             }
 
