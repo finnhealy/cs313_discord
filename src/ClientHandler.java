@@ -178,10 +178,7 @@ public class ClientHandler implements Runnable {
     }
 
     private void handleWebcamRecipient(String input) {
-        if(!helper.isValidWebcamRecieveRequest(input)){
-            out.println("invalid webcam recieve request. request recieved: " + input);
-            return;
-        }
+
         String[] messageSplit = input.split(":");
         String target = messageSplit[2].trim();
         String address = messageSplit[3].trim();
@@ -190,10 +187,7 @@ public class ClientHandler implements Runnable {
     }
 
     private void handleWebcamInitiator(String input) {
-        if(!helper.isValidWebcamSendRequest(input)){
-            out.println("invalid webcam Send request. request recieved: " + input);
-            return;
-        }
+
         String[] messageSplit = input.split(":");
         String target = messageSplit[2].trim();
         String address = messageSplit[3].trim();

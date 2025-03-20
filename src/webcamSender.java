@@ -7,18 +7,19 @@ import java.io.ByteArrayOutputStream;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class webcamSender implements Runnable {
     int port;
     String hostAddress;
-
-    public webcamSender(int port, String address) {
+    boolean running;
+    public webcamSender( int port, String address) {
         this.port = port;
         this.hostAddress = address;
     }
 
     public static void main(String[] args) {
-        webcamSender webcamSender = new webcamSender(6001, "127.0.0.1");
+       // webcamSender webcamSender = new webcamSender(6001, "127.0.0.1");
 
     }
 
@@ -57,18 +58,18 @@ public class webcamSender implements Runnable {
                 // Grab a frame from the video
                 frame = grabber.grab();
                 if (frame == null) {
-                    System.out.println("No frame grabbed. End of video or grabber error.");
+                    //System.out.println("No frame grabbed. End of video or grabber error.");
                     break;
                 }
                 if (frame.image == null) {
-                    System.out.println("Grabbed frame is not a video frame. Skipping.");
+                    //System.out.println("Grabbed frame is not a video frame. Skipping.");
                     continue;
                 }
 
                 // Convert the frame to a BufferedImage
                 image = converter.getBufferedImage(frame);
                 if (image == null) {
-                    System.out.println("Failed to convert frame to image.");
+                    //System.out.println("Failed to convert frame to image.");
                     continue;
                 }
 
@@ -88,17 +89,18 @@ public class webcamSender implements Runnable {
 
                 // Send the frame over UDP
                 socket.send(packet);
-                System.out.println("Frame sent: " + imageData.length + " bytes");
+                //System.out.println("Frame sent: " + imageData.length + " bytes");
 
                 // Control frame rate
                 elapsedTime = System.currentTimeMillis() - startTime;
                 sleepTime = frameTime - elapsedTime;
                 if (sleepTime > 0) {
                     Thread.sleep(sleepTime);
-                    System.out.println("had a good sleep");
+                    //System.out.println("had a good sleep");
                 }
                 startTime = System.currentTimeMillis();
             }
+            socket.close();
 
         } catch (Exception e) {
             e.printStackTrace();

@@ -180,34 +180,41 @@ public class chatRoom {
         String message = messageTextField.getText().trim();
         System.out.println("sent" + message);
         if(message.contains("@recieveFile")){
+            chatTextArea.append(message + "\n");
             System.out.println("recieving file");
             recieveFile(message);
             message = addFileDetails(message);
             out.println(username + ": " + message);
             messageTextField.setText("");  // Clear text field
             System.out.println(message);
-            chatTextArea.append(message + "\n");
             return;
         }if(message.contains("@webcamRecieve")){
-            initiatedWebcamRequest = false;
-            System.out.println("sent webcam recieve request, starting webcam");
-            message = addWebcamDetails(message);
-            updateWebcamRecieveDetails(message);
-            startWebcam(webcamAddress);
-            out.println(username + ": " + message);
-            messageTextField.setText("");  // Clear text field
-            chatTextArea.append(message + "\n");
+            if(helper.isValidWebcamRecieveRequest(message)) {
+                chatTextArea.append(message + "\n");
+                initiatedWebcamRequest = false;
+                System.out.println("sent webcam recieve request, starting webcam");
+                message = addWebcamDetails(message);
+                updateWebcamRecieveDetails(message);
+                startWebcam(webcamAddress);
+                out.println(username + ": " + message);
+                messageTextField.setText("");  // Clear text field
+                return;
+            }
+            chatTextArea.append("Invalid request recieved: " + message + "\n");
             return;
         }if(message.contains("@webcamSend")){
-            initiatedWebcamRequest = true;
-            System.out.println("sent webcam send request, starting webcam");
-            message = addWebcamDetails(message);
-            updateWebcamRecieveDetails(message);
-            out.println(username + ": " + message);
-            messageTextField.setText("");  // Clear text field
-            chatTextArea.append(message + "\n");
+            if(helper.isValidWebcamSendRequest(message)) {
+                chatTextArea.append(message + "\n");
+                initiatedWebcamRequest = true;
+                System.out.println("sent webcam send request, starting webcam");
+                message = addWebcamDetails(message);
+                updateWebcamRecieveDetails(message);
+                out.println(username + ": " + message);
+                messageTextField.setText("");  // Clear text field
+                return;
+            }
+            chatTextArea.append("Invalid request recieved: " + message + "\n");
             return;
-
         }
         if (!message.isEmpty()) {
             out.println(username + ": " + message);

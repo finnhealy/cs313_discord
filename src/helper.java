@@ -76,10 +76,10 @@ public  class helper {
     public static boolean isValidWebcamSendRequest(String input) {
         try{
             String[] messageSplit = input.split(":");
-            if(messageSplit.length != 4){
+            if(messageSplit.length != 2){
                 return false;
             }
-            if(!messageSplit[1].trim().equals("@webcamSend")){
+            if(!messageSplit[0].trim().equals("@webcamSend")){
                 return false;
             }
         }catch(Exception e){
@@ -91,10 +91,10 @@ public  class helper {
     public static boolean isValidWebcamRecieveRequest(String input) {
         try{
             String[] messageSplit = input.split(":");
-            if(messageSplit.length != 4){
+            if(messageSplit.length != 2){
                 return false;
             }
-            if(!messageSplit[1].trim().equals("@webcamRecieve")){
+            if(!messageSplit[0].trim().equals("@webcamRecieve")){
                 return false;
             }
         }catch(Exception e){

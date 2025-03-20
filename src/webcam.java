@@ -1,5 +1,7 @@
 package src;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 public class webcam {
     // sender is on port 6000
     // reciever on port 6001
@@ -16,7 +18,7 @@ public class webcam {
         System.out.println("starting webcam request using sendport : " + sendPort + " recievePort : " + recievePort + " address : " + address);
         Thread r = new Thread(new src.webcamReciever(recievePort));
         r.start();
-        Thread s = new Thread(new src.webcamSender(sendPort, "localhost"));
+        Thread s = new Thread(new src.webcamSender(sendPort, address));
         s.start();
     }
 

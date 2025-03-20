@@ -1,5 +1,7 @@
 package src;
 
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
@@ -8,29 +10,40 @@ import javax.swing.*;
 import java.awt.*;
 import javax.imageio.ImageIO;
 import java.io.ByteArrayInputStream;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class webcamReciever implements Runnable {
     int port;
-    public webcamReciever(int port) {
+    boolean running = true;
+    public webcamReciever( int port) {
         this.port = port;
     }
     public static void main(String[] args) {
-        webcamReciever webcamReciever = new webcamReciever(6001);
+       // webcamReciever webcamReciever = new webcamReciever(6001);
 
     }
 
     @Override
     public void run() {
+        DatagramSocket socket = null;
         try {
             boolean frameSizeSet = false;
             // Set up the UDP socket to listen on port 6000
-            DatagramSocket socket = new DatagramSocket(port);
+            socket = new DatagramSocket(port);
+            socket.setSoTimeout(10000);
             byte[] buffer = new byte[65536];  // Buffer size to receive UDP packets
             DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
 
             // Create a JFrame to display the video
             JFrame frame = new JFrame("Received Webcam Stream");
-            frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+            frame.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
+            frame.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosing(WindowEvent e) {
+                    System.out.println("Cleaning up resources before closing...");
+                    running = false;
+                }
+            });
             frame.setSize(640, 480);
             frame.setVisible(true);
 
@@ -40,7 +53,7 @@ public class webcamReciever implements Runnable {
             byte[] imageData;
             ByteArrayInputStream bais;
 
-            while (true) {
+            while (running) {
                 // Receive the UDP packet with the frame data
                 socket.receive(packet);
 
@@ -50,7 +63,7 @@ public class webcamReciever implements Runnable {
                 int packetLength = packet.getLength();
                 // Convert the byte array into a BufferedImage
                 image = ImageIO.read(bais);
-                if(!frameSizeSet){
+                if (!frameSizeSet) {
                     frame.setSize(image.getWidth(), image.getHeight());
                     frameSizeSet = true;
                 }
@@ -58,13 +71,17 @@ public class webcamReciever implements Runnable {
                     // Display the image on the JFrame
                     label.setIcon(new ImageIcon(image));
                     frame.repaint();
-                    System.out.println("Frame received: " + packetLength + " bytes");
+                    //System.out.println("Frame received: " + packetLength + " bytes");
                 } else {
                     System.out.println("Failed to decode image.");
                 }
             }
+            System.out.println("closing socket");
+            socket.close();
 
         } catch (Exception e) {
+            System.out.println("closing socket, timeout most likley ");
+            socket.close();
             e.printStackTrace();
         }
     }
