@@ -14,9 +14,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class webcamReciever implements Runnable {
     int port;
-    boolean running = true;
-    public webcamReciever( int port) {
+    AtomicBoolean running;
+    public webcamReciever( AtomicBoolean running, int port) {
         this.port = port;
+        this.running = running;
     }
     public static void main(String[] args) {
        // webcamReciever webcamReciever = new webcamReciever(6001);
@@ -30,7 +31,7 @@ public class webcamReciever implements Runnable {
             boolean frameSizeSet = false;
             // Set up the UDP socket to listen on port 6000
             socket = new DatagramSocket(port);
-            socket.setSoTimeout(10000);
+            socket.setSoTimeout(8000);  // Timeout in milliseconds (2000 ms = 2 seconds)
             byte[] buffer = new byte[65536];  // Buffer size to receive UDP packets
             DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
 
@@ -41,7 +42,7 @@ public class webcamReciever implements Runnable {
                 @Override
                 public void windowClosing(WindowEvent e) {
                     System.out.println("Cleaning up resources before closing...");
-                    running = false;
+                    running.set(false);
                 }
             });
             frame.setSize(640, 480);
@@ -53,7 +54,7 @@ public class webcamReciever implements Runnable {
             byte[] imageData;
             ByteArrayInputStream bais;
 
-            while (running) {
+            while (running.get()) {
                 // Receive the UDP packet with the frame data
                 socket.receive(packet);
 
@@ -76,11 +77,12 @@ public class webcamReciever implements Runnable {
                     System.out.println("Failed to decode image.");
                 }
             }
+            System.out.println("value of running variable is" + running.get());
             System.out.println("closing socket");
             socket.close();
 
         } catch (Exception e) {
-            System.out.println("closing socket, timeout most likley ");
+            System.out.println("closing socket");
             socket.close();
             e.printStackTrace();
         }

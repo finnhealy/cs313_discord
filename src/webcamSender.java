@@ -12,8 +12,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class webcamSender implements Runnable {
     int port;
     String hostAddress;
-    boolean running;
-    public webcamSender( int port, String address) {
+    AtomicBoolean running;
+    public webcamSender(AtomicBoolean running, int port, String address) {
+        this.running = running;
         this.port = port;
         this.hostAddress = address;
     }
@@ -54,22 +55,22 @@ public class webcamSender implements Runnable {
             long startTime = System.currentTimeMillis();
             long frameTime = (long) (1000 / grabber.getFrameRate());  // Time per frame in milliseconds
 
-            while (true) {
+            while (running.get()) {
                 // Grab a frame from the video
                 frame = grabber.grab();
                 if (frame == null) {
-                    //System.out.println("No frame grabbed. End of video or grabber error.");
+                    System.out.println("No frame grabbed. End of video or grabber error.");
                     break;
                 }
                 if (frame.image == null) {
-                    //System.out.println("Grabbed frame is not a video frame. Skipping.");
+                    System.out.println("Grabbed frame is not a video frame. Skipping.");
                     continue;
                 }
 
                 // Convert the frame to a BufferedImage
                 image = converter.getBufferedImage(frame);
                 if (image == null) {
-                    //System.out.println("Failed to convert frame to image.");
+                    System.out.println("Failed to convert frame to image.");
                     continue;
                 }
 
@@ -89,14 +90,14 @@ public class webcamSender implements Runnable {
 
                 // Send the frame over UDP
                 socket.send(packet);
-                //System.out.println("Frame sent: " + imageData.length + " bytes");
+                System.out.println("Frame sent: " + imageData.length + " bytes");
 
                 // Control frame rate
                 elapsedTime = System.currentTimeMillis() - startTime;
                 sleepTime = frameTime - elapsedTime;
                 if (sleepTime > 0) {
                     Thread.sleep(sleepTime);
-                    //System.out.println("had a good sleep");
+                    System.out.println("had a good sleep");
                 }
                 startTime = System.currentTimeMillis();
             }

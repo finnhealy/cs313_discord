@@ -8,6 +8,7 @@ public class webcam {
     int sendPort = 6001 ;
     int recievePort = 6002;
     public webcam(boolean isInitiator, String address){
+        AtomicBoolean running = new AtomicBoolean(true);
         if (isInitiator){
             this.sendPort = 6001;
             this.recievePort = 6002;
@@ -16,9 +17,10 @@ public class webcam {
             this.recievePort = 6001;
         }
         System.out.println("starting webcam request using sendport : " + sendPort + " recievePort : " + recievePort + " address : " + address);
-        Thread r = new Thread(new src.webcamReciever(recievePort));
+        System.out.println("value of running variable is" + running.get());
+        Thread r = new Thread(new src.webcamReciever(running, recievePort));
         r.start();
-        Thread s = new Thread(new src.webcamSender(sendPort, address));
+        Thread s = new Thread(new src.webcamSender(running, sendPort, address));
         s.start();
     }
 
