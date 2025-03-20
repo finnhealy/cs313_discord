@@ -95,7 +95,7 @@ public class webcamSender implements Runnable { // see the comments for videosen
                     }
                     startTime = System.currentTimeMillis();
                 }
-                if (frame.samples != null) {
+                /*if (frame.samples != null) {
                     System.out.println("audio samples sent");
                     baos = new ByteArrayOutputStream(); // we are writing the audio to a bytearrayoutput stream then converting to a normal bytearray
                     baos.write(1); // writing a 1 so that the reciever knows its audio
@@ -103,7 +103,7 @@ public class webcamSender implements Runnable { // see the comments for videosen
                     packet = new DatagramPacket(audioData, audioData.length, serverAddress, port);
                     socket.send(packet);
 
-                }
+                }*/
             }
 
 
