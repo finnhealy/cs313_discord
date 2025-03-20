@@ -14,6 +14,7 @@ import java.io.ByteArrayInputStream;
 public class VideoReciever { // this is a class to recieve a live video
     int port;
     boolean running = true;
+    boolean resizable = true;
     public VideoReciever(int port) {
         this.port = port;
     }
@@ -42,7 +43,7 @@ public class VideoReciever { // this is a class to recieve a live video
 
             frame.setSize(640, 480);
             frame.setVisible(true);
-            frame.setResizable(false);
+            frame.setResizable(resizable);
             JLabel label = new JLabel();
             frame.getContentPane().add(label, BorderLayout.CENTER);
             BufferedImage image;
@@ -67,6 +68,7 @@ public class VideoReciever { // this is a class to recieve a live video
                         frameSizeSet = true;
                     }
                     if (image != null) {
+                        if (resizable) {image = scaleImage(image, frame.getWidth(), frame.getHeight());}
                         // Display the image on the JFrame
                         label.setIcon(new ImageIcon(image));
                         frame.repaint();
@@ -84,5 +86,13 @@ public class VideoReciever { // this is a class to recieve a live video
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    public static BufferedImage scaleImage(BufferedImage original, int targetWidth, int targetHeight) {
+        BufferedImage resized = new BufferedImage(targetWidth, targetHeight, original.getType());
+        Graphics2D g2d = resized.createGraphics();
+        g2d.drawImage(original, 0, 0, targetWidth, targetHeight, null);
+        g2d.dispose();
+        return resized;
     }
 }

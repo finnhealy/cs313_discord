@@ -33,6 +33,7 @@ public class webcamSender implements Runnable { // see the comments for videosen
         BufferedImage image;
         long elapsedTime;
         long sleepTime;
+        byte[] audioData;
         try {
             grabber = new FFmpegFrameGrabber("/Users/finnhealy/Desktop/top gear specials/boliviaSpecial.mp4");  // path to video file
             grabber.start();
@@ -62,46 +63,49 @@ public class webcamSender implements Runnable { // see the comments for videosen
                     System.out.println("No frame grabbed. End of video or grabber error.");
                     break;
                 }
-                if (frame.image == null) {
-                    System.out.println("Grabbed frame is not a video frame. Skipping.");
-                    continue;
+                if (frame.image != null) {
+                    image = converter.getBufferedImage(frame);  // Convert the frame to a BufferedImage
+                    if (image == null) {
+                        System.out.println("Failed to convert frame to image.");
+                        continue;
+                    }
+                    // Convert the image to byte array using ImageIO
+                    baos = new ByteArrayOutputStream(); // we are writing the image to a bytearrayoutput stream then converting to a normal bytearray
+                    baos.write(0);
+                    ImageIO.write(image, "JPEG", baos);
+                    imageData = baos.toByteArray();
+                    // Check if the image data is too large for a single UDP packet
+                    if (imageData.length > 65507) {  // Max UDP size
+                        System.out.println("Image data too large for UDP packet. Skipping frame. size was " + imageData.length);
+                        continue;
+                    }
+                    // Create a DatagramPacket with the image data
+                    packet = new DatagramPacket(imageData, imageData.length, serverAddress, port);
+
+                    // Send the frame over UDP
+                    socket.send(packet);
+                    System.out.println("Frame sent: " + imageData.length + " bytes");
+
+                    // Control frame rate
+                    elapsedTime = System.currentTimeMillis() - startTime;
+                    sleepTime = frameTime - elapsedTime; // if frames go out every 50ms and only 30ms has elpased, sleep 20ms
+                    if (sleepTime > 0) {
+                        Thread.sleep(sleepTime);
+                        System.out.println("had a good sleep");
+                    }
+                    startTime = System.currentTimeMillis();
                 }
+                if (frame.samples != null) {
+                    System.out.println("audio samples sent");
+                    baos = new ByteArrayOutputStream(); // we are writing the audio to a bytearrayoutput stream then converting to a normal bytearray
+                    baos.write(1); // writing a 1 so that the reciever knows its audio
+                    audioData = baos.toByteArray();
+                    packet = new DatagramPacket(audioData, audioData.length, serverAddress, port);
+                    socket.send(packet);
 
-                // Convert the frame to a BufferedImage
-                image = converter.getBufferedImage(frame);
-                if (image == null) {
-                    System.out.println("Failed to convert frame to image.");
-                    continue;
                 }
-
-                // Convert the image to byte array using ImageIO
-                baos = new ByteArrayOutputStream();
-                ImageIO.write(image, "JPEG", baos);
-                imageData = baos.toByteArray();
-
-                // Check if the image data is too large for a single UDP packet
-                if (imageData.length > 65507) {  // Max UDP payload size (65,535 - 28 bytes for header)
-                    System.out.println("Image data too large for UDP packet. Skipping frame. size was " + imageData.length);
-                    continue;
-                }
-
-                // Create a DatagramPacket with the image data
-                packet = new DatagramPacket(imageData, imageData.length, serverAddress, port);
-
-                // Send the frame over UDP
-                socket.send(packet);
-                System.out.println("Frame sent: " + imageData.length + " bytes");
-
-                // Control frame rate
-                elapsedTime = System.currentTimeMillis() - startTime;
-                sleepTime = frameTime - elapsedTime;
-                if (sleepTime > 0) {
-                    Thread.sleep(sleepTime);
-                    System.out.println("had a good sleep");
-                }
-                startTime = System.currentTimeMillis();
             }
-            socket.close();
+
 
         } catch (Exception e) {
             e.printStackTrace();

@@ -22,7 +22,7 @@ public class VideoSender {
     }
 
     public static void main(String[] args) {
-        VideoSender videosender = new VideoSender(6001, "127.0.0.1", "/Users/finnhealy/Desktop/top gear specials/boliviaSpecial.mp4");
+        VideoSender videosender = new VideoSender(6001, "127.0.0.1", "/Users/finnhealy/Downloads/test.mp4");
         videosender.SendVideo(); // main method allows testing in isolation
     }
 

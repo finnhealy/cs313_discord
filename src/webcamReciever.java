@@ -29,6 +29,7 @@ public class webcamReciever implements Runnable { // see the comments for videos
         DatagramSocket socket = null;
         try {
             boolean frameSizeSet = false;
+            boolean resizable = true;
             // Set up the UDP socket to listen on port 6000
             socket = new DatagramSocket(port);
             socket.setSoTimeout(8000);  // sets a timeout so if we dont recieve webcam data in 8 secs stop waiting
@@ -52,7 +53,7 @@ public class webcamReciever implements Runnable { // see the comments for videos
             JLabel label = new JLabel();
             frame.getContentPane().add(label, BorderLayout.CENTER);
             BufferedImage image;
-            byte[] imageData;
+            byte[] Data;
             ByteArrayInputStream bais;
 
             while (running.get()) {
@@ -60,23 +61,31 @@ public class webcamReciever implements Runnable { // see the comments for videos
                 socket.receive(packet);
 
                 // Get the image data from the received packet
-                imageData = packet.getData();
-                bais = new ByteArrayInputStream(imageData);
+                Data = packet.getData();
+                bais = new ByteArrayInputStream(Data);
                 int packetLength = packet.getLength();
                 // Convert the byte array into a BufferedImage
-                image = ImageIO.read(bais);
-                if (!frameSizeSet) {
-                    frame.setSize(image.getWidth(), image.getHeight());
-                    frameSizeSet = true;
+                int frameType = bais.read();
+                if(frameType == 0){
+                    System.out.println("Frame type: " + frameType);
+                    image = ImageIO.read(bais);
+                    if(!frameSizeSet){ // if frame size hasnt been set yet set it to image width and height
+                        frame.setSize(image.getWidth(), image.getHeight());
+                        frameSizeSet = true;
+                    }
+                    if (image != null) {
+                        if (resizable) {image = VideoReciever.scaleImage(image, frame.getWidth(), frame.getHeight());}
+                        // Display the image on the JFrame
+                        label.setIcon(new ImageIcon(image));
+                        frame.repaint();
+                        System.out.println("Frame received: " + packetLength + " bytes");
+                    } else {
+                        System.out.println("Failed to decode image.");
+                    }
+                }else if(frameType == 1){
+                    System.out.println("Audio frame recieved");
                 }
-                if (image != null) {
-                    // Display the image on the JFrame
-                    label.setIcon(new ImageIcon(image));
-                    frame.repaint();
-                    //System.out.println("Frame received: " + packetLength + " bytes");
-                } else {
-                    System.out.println("Failed to decode image.");
-                }
+
             }
             System.out.println("value of running variable is" + running.get());
             System.out.println("closing socket");
