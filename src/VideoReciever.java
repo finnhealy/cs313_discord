@@ -11,13 +11,13 @@ import java.awt.*;
 import javax.imageio.ImageIO;
 import java.io.ByteArrayInputStream;
 
-public class VideoReciever {
+public class VideoReciever { // this is a class to recieve a live video
     int port;
     boolean running = true;
     public VideoReciever(int port) {
         this.port = port;
     }
-    public static void main(String[] args) {
+    public static void main(String[] args) {  // main method allows testing in isolation
         VideoReciever video = new VideoReciever(6001);
         video.StreamVideo();
     }
@@ -25,10 +25,9 @@ public class VideoReciever {
     public void StreamVideo(){
         try {
             boolean frameSizeSet = false;
-            // Set up the UDP socket to listen on port 6000
             DatagramSocket socket = new DatagramSocket(port);
             byte[] buffer = new byte[65536];  // Buffer size to receive UDP packets
-            DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
+            DatagramPacket packet = new DatagramPacket(buffer, buffer.length); // makes a packet using the buffer to hold the data, max length is just the length of the buggger
 
             // Create a JFrame to display the video
             JFrame frame = new JFrame("Received Webcam Stream");
@@ -60,7 +59,7 @@ public class VideoReciever {
                 int packetLength = packet.getLength();
                 // Convert the byte array into a BufferedImage
                 image = ImageIO.read(bais);
-                if(!frameSizeSet){
+                if(!frameSizeSet){ // if frame size hasnt been set yet set it to image width and height
                     frame.setSize(image.getWidth(), image.getHeight());
                     frameSizeSet = true;
                 }

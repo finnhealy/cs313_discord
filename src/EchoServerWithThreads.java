@@ -18,13 +18,13 @@ public class EchoServerWithThreads {
         ArrayList<MessageHistory> history = new ArrayList<>(); // arraylist that stores 5 history objects, each history object is the message history for one chatroom
         ReentrantReadWriteLock chatroomlock =  new ReentrantReadWriteLock(); // lock for chatroom arraylists, allows concurrent reads but not at the same time as a write.
         colourChangeHandler colourChangeHandler = new colourChangeHandler(clientWriters, chatrooms, chatroomlock);
-        ArrayList<BrokenAvailabilityDetails> availabilities = new ArrayList<BrokenAvailabilityDetails>();
+        ArrayList<AvailabilityDetails> availabilities = new ArrayList<AvailabilityDetails>();
         Thread c = new Thread(colourChangeHandler);
         c.start();
         for (int i = 0;i<5;i++){
             chatrooms.add(new ArrayList<String>());
             history.add(new MessageHistory()); // populates chatroom and history arrays
-            availabilities.add(new BrokenAvailabilityDetails());
+            availabilities.add(new AvailabilityDetails());
         }
         try{
 

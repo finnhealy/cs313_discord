@@ -15,7 +15,7 @@ public class FileSender implements Runnable {
         System.out.println("file send being initiayed with host " + hostName + "port : " + portNumber + "file : " + file);
         System.out.println("[SYSTEM]: Connected to " + hostName + ":" + portNumber);
         this.file = file;
-        this.fileType = filetype;
+        this.fileType = filetype; // reads in the ip address and portnumber to send file to, the name of the file and the type of the file
         this.port = portNumber;
         this.hostName = hostName;
     }
@@ -31,7 +31,7 @@ public class FileSender implements Runnable {
             }
             System.out.println("[SYSTEM]: file path has been printed to server");
             DataOutputStream dos = new DataOutputStream(echoSocket.getOutputStream());
-            dos.writeLong(file.length());
+            dos.writeLong(file.length()); // start a stream to the other client and write the length of the file
             dos.flush();
 
             FileInputStream fis = new FileInputStream(file);
@@ -39,7 +39,7 @@ public class FileSender implements Runnable {
             int count;
             while ((count = fis.read(buffer)) > 0) {
                 dos.write(buffer, 0, count);
-            }
+            } // reads the file in in chunks of 4KB, fis.read(buffer) reads up to 4KB into the buffer and returns the amount of bytes read
             dos.flush();
             fis.close();
             echoSocket.close();
@@ -58,13 +58,13 @@ public class FileSender implements Runnable {
 
     @Override
     public void run() {
-        if (fileType.equals("livevideo")){
+        if (fileType.equals("livevideo")){ // if a livevideo is being sent, pass to videosender class
             System.out.println("video detected as file type to be sent, ");
             VideoSender v = new VideoSender(port, hostName, file );
             v.SendVideo();
 
         }else{
-        handleOutgoingFile(file, out, echoSocket, fileType, hostName, port);
+        handleOutgoingFile(file, out, echoSocket, fileType, hostName, port); // otherwise send the file
         }
     }
 }

@@ -1,18 +1,18 @@
 package src;
 
-public class ColorRequest {
-    public int  x;
-    public String y;
-    public ColorRequest(int x, String y) {
-        this.x = x;
-        this.y = y;
+public class ColorRequest { // simple class uses to store color changes for the colourchangehandler class
+    public int  chatroom;
+    public String color;
+    public ColorRequest(int chatroom, String color) { // chatroom, color
+        this.chatroom = chatroom;
+        this.color = color;
     }
 
     public int getChatroom(){
-        return x;
+        return chatroom;
     }
 
     public String getColor(){
-        return y;
+        return color;
     }
 }

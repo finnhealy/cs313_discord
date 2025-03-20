@@ -8,7 +8,7 @@ import java.util.Random;
 
 import static java.lang.Character.getNumericValue;
 
-public  class helper {
+public  class helper { // this is a helper class to handle validation
 
     // Function to get a number between min and max
     public static boolean isValidChatroom(char s){
@@ -60,7 +60,7 @@ public  class helper {
         String[] messageSplit = input.split(":");
         if (messageSplit.length != 3){
             return false;
-        }if (!validColors.contains(messageSplit[2])){
+        }if (!validColors.contains(messageSplit[2].trim())){
             return false;
         }if(!messageSplit[1].trim().equals("@color")){
             return false;

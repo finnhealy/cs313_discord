@@ -12,7 +12,7 @@ import javax.imageio.ImageIO;
 import java.io.ByteArrayInputStream;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public class webcamReciever implements Runnable {
+public class webcamReciever implements Runnable { // see the comments for videosender and reciever, very very similar but just uses frames from webcam
     int port;
     AtomicBoolean running;
     public webcamReciever( AtomicBoolean running, int port) {
@@ -31,7 +31,7 @@ public class webcamReciever implements Runnable {
             boolean frameSizeSet = false;
             // Set up the UDP socket to listen on port 6000
             socket = new DatagramSocket(port);
-            socket.setSoTimeout(8000);  // Timeout in milliseconds (2000 ms = 2 seconds)
+            socket.setSoTimeout(8000);  // sets a timeout so if we dont recieve webcam data in 8 secs stop waiting
             byte[] buffer = new byte[65536];  // Buffer size to receive UDP packets
             DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
 

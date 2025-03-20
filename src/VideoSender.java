@@ -16,12 +16,12 @@ public class VideoSender {
     public VideoSender(int port, String address, String filepath) {
         this.port = port;
         this.hostAddress = address;
-        this.filepath = filepath;
+        this.filepath = filepath; // to send the video we need the ip address and port to send to and the filepath to read from
     }
 
     public static void main(String[] args) {
         VideoSender videosender = new VideoSender(6001, "127.0.0.1", "/Users/finnhealy/Downloads/test.mp4");
-        videosender.SendVideo();
+        videosender.SendVideo(); // main method allows testing in isolation
     }
 
     public void SendVideo(){
@@ -34,7 +34,7 @@ public class VideoSender {
         try {
             grabber = new FFmpegFrameGrabber(filepath);  // path to video file
             grabber.start();
-            if (grabber.getImageWidth() > 640 || grabber.getImageHeight() > 360) {
+            if (grabber.getImageWidth() > 640 || grabber.getImageHeight() > 360) { // limit the height and width to reduce image size
                grabber.setImageWidth(640);
                 grabber.setImageHeight(360);
             }
@@ -54,7 +54,7 @@ public class VideoSender {
             byte[] imageData;
             DatagramPacket packet;
             Frame frame;
-            long startTime = System.currentTimeMillis();
+            long startTime = System.currentTimeMillis(); // times are used to make frames are sent at the right times
             long frameTime = (long) (1000 / grabber.getFrameRate());  // Time per frame in milliseconds
 
             while (true) {
@@ -79,7 +79,7 @@ public class VideoSender {
                 }
 
                 // Convert the image to byte array using ImageIO
-                baos = new ByteArrayOutputStream();
+                baos = new ByteArrayOutputStream(); // we are writing the image to a bytearrayoutput stream then converting to a normal bytearray
                 ImageIO.write(image, "JPEG", baos);
                 imageData = baos.toByteArray();
 
@@ -98,7 +98,7 @@ public class VideoSender {
 
                 // Control frame rate
                 elapsedTime = System.currentTimeMillis() - startTime;
-                sleepTime = frameTime - elapsedTime;
+                sleepTime = frameTime - elapsedTime; // if frames go out every 50ms and only 30ms has elpased, sleep 20ms
                 if (sleepTime > 0) {
                     Thread.sleep(sleepTime);
                     System.out.println("had a good sleep");

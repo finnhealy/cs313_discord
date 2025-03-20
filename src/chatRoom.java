@@ -188,21 +188,23 @@ public class chatRoom {
     private void sendMessage() throws IOException {
         String message = messageTextField.getText().trim();
         System.out.println("sent" + message);
-        if(message.contains("@recieveFile")){
-            chatTextArea.append(message + "\n");
-            System.out.println("recieving file");
+
+        if(message.contains("@recieveFile")){ // if the client sends a message asking to recieve a file, we need to
+            chatTextArea.append(message + "\n"); // add on their ip address and a port number before sending it out
+            System.out.println("recieving file"); // and also start the socketserver to recieve the file
             recieveFile(message);
             message = addFileDetails(message);
             out.println(username + ": " + message);
             messageTextField.setText("");  // Clear text field
             System.out.println(message);
             return;
-        }if(message.contains("@webcamRecieve")){
-            if(helper.isValidWebcamRecieveRequest(message)) {
-                chatTextArea.append(message + "\n");
-                initiatedWebcamRequest = false;
+        }
+        if(message.contains("@webcamRecieve")){ // very similar to file recieve request
+            if(helper.isValidWebcamRecieveRequest(message)) { // we need to add one their ip address
+                chatTextArea.append(message + "\n"); // and set a flag to know who initiated the webcam call
+                initiatedWebcamRequest = false; // flag is used to determien who gets which port number
                 System.out.println("sent webcam recieve request, starting webcam");
-                message = addWebcamDetails(message);
+                message = addWebcamDetails(message); // add on the ip address and sent the request
                 updateWebcamRecieveDetails(message);
                 startWebcam(webcamAddress);
                 out.println(username + ": " + message);
@@ -211,12 +213,13 @@ public class chatRoom {
             }
             chatTextArea.append("Invalid request recieved: " + message + "\n");
             return;
-        }if(message.contains("@webcamSend")){
+        }
+        if(message.contains("@webcamSend")){ // if a client initiates a webcam call
             if(helper.isValidWebcamSendRequest(message)) {
                 chatTextArea.append(message + "\n");
-                initiatedWebcamRequest = true;
+                initiatedWebcamRequest = true; // set the flag so we know which port numbers to use for the call
                 System.out.println("sent webcam send request, starting webcam");
-                message = addWebcamDetails(message);
+                message = addWebcamDetails(message); // add on their ip address and send the message
                 updateWebcamRecieveDetails(message);
                 out.println(username + ": " + message);
                 messageTextField.setText("");  // Clear text field
@@ -236,7 +239,7 @@ public class chatRoom {
 
     private String addWebcamDetails(String message) {
         String output = message + " : " + hostAddress;
-        return output;
+        return output; // adds on the ip address to the message before sending to server
     }
 
     private String addFileDetails(String message) {
@@ -245,32 +248,32 @@ public class chatRoom {
         String portNumber = "5321";
         String filename = messages[2];
         String output = "@recieveFile : " + target + " : " + hostAddress + " : " + portNumber + " : " + filename;
-        return output;
+        return output; // adds on the portnumber, ip address.
     }
 
 
     private void updateWebcamRecieveDetails(String message) {
         String[] messageSplit = message.split(":");
-        webcamFriend = messageSplit[1].trim();
+        webcamFriend = messageSplit[1].trim(); // stores the name of the client we wish to web call with, not used currently
     }
 
     private void startWebcam(String address) {
-        webcam w = new webcam(initiatedWebcamRequest, address);
+        webcam w = new webcam(initiatedWebcamRequest, address); // start the webcam call, called when the user sends a reicevewebcamrequest or sends a recievewebcam request
     }
 
     private void updateFileDetails(String message) {
         String[] messages = message.split(" : ");
         filename = messages[2];
         filetype = messages[3];
-        System.out.println("file details updated");
+        System.out.println("file details updated"); // updates the filename and filetype if we recieve a send request for a file
     }
 
     private void recieveFile(String message) throws IOException {
         String[] messageParts = message.split(" : ");
-        String port = "5321";
-        String file = messageParts[2];
+        String port = "5321"; // change this to modify port used for file recieving (file sender  port would also need updated)
+        String file = messageParts[2]; //
         Thread t = new Thread(new src.FileReciever(Integer.parseInt(port), file, filetype));
-        t.start();
+        t.start(); // this is called when the user enters a filerecieverequest, starts the socketserver
     }
 
 

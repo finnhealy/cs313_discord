@@ -9,7 +9,7 @@ import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public class webcamSender implements Runnable {
+public class webcamSender implements Runnable { // see the comments for videosender and reciever, very very similar but just uses frames from webcam
     int port;
     String hostAddress;
     AtomicBoolean running;
