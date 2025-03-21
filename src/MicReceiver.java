@@ -11,10 +11,11 @@ public class MicReceiver {
         int port = 6001;
 
         // Same AudioFormat as the sender
-        AudioFormat format = new AudioFormat(48000, 16, 1, true, false);            DataLine.Info dataLineInfo = new DataLine.Info(TargetDataLine.class, format);
 
         try (DatagramSocket socket = new DatagramSocket(port)) {
             // 1) Open speaker line for playback
+            AudioFormat format = new AudioFormat(48000, 16, 1, true, false);
+
             DataLine.Info info = new DataLine.Info(SourceDataLine.class, format);
             SourceDataLine speakers = (SourceDataLine) AudioSystem.getLine(info);
             speakers.open(format); // opens a line to the speakers
@@ -28,6 +29,7 @@ public class MicReceiver {
             while (true) {
                 // 2) Receive UDP packet
                 socket.receive(packet);
+                System.out.println("packet recieved");
                 int length = packet.getLength();
                 if (length < 1) continue; // if packet is empty move on
 

@@ -6,20 +6,33 @@ import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
 
-public class MicSender {
+public class MicSender implements Runnable {
+    String senderAddress;
+    int senderPort;
+    public MicSender(String SenderAddress, int senderPort){
+        this.senderAddress = SenderAddress;
+        this.senderPort = senderPort;
+    }
 
     public static void main(String[] args) {
-        int port = 6001;
-        String host = "127.0.0.1";
+        MicSender m = new MicSender("localhost", 6001);
+    }
 
+
+    private void Send(String SenderAddress, int senderPort){
+
+    }
+
+    @Override
+    public void run() {
         Mixer.Info[] mixers = AudioSystem.getMixerInfo();  // array of information about the audio ports
         for (int i = 0; i < mixers.length; i++) {
             System.out.println(i + ": " + mixers[i].getName() + " : " + mixers[i].getDescription()); // iterates through each port giving informations
         }
         try (DatagramSocket socket = new DatagramSocket()) {
-            InetAddress address = InetAddress.getByName(host);
+            InetAddress address = InetAddress.getByName(senderAddress);
 
-            Mixer.Info selectedInfo = mixers[4]; // works on my macbook
+            Mixer.Info selectedInfo = mixers[2]; // works on my macbook
             Mixer mixer = AudioSystem.getMixer(selectedInfo); // get the mixer that has the info we want
 
             AudioFormat format = new AudioFormat(48000, 16, 1, true, false); // audio format that works on my macbook
@@ -30,7 +43,7 @@ public class MicSender {
             mic.start(); // start capture
             System.out.println("Using device: " + selectedInfo.getName());
 
-            System.out.println("Microphone opened. Sending data to " + host + ":" + port);
+            System.out.println("Microphone opened. Sending data to " + SenderAddress + ":" + senderPort);
 
             byte[] buffer = new byte[4096];
 
@@ -48,7 +61,7 @@ public class MicSender {
                     baos.write(buffer, 0, bytesRead);
 
                     byte[] audioData = baos.toByteArray();
-                    DatagramPacket packet = new DatagramPacket(audioData, audioData.length, address, port);
+                    DatagramPacket packet = new DatagramPacket(audioData, audioData.length, address, senderPort);
                     socket.send(packet);
                     System.out.println("Sent " + audioData.length + " bytes from mic.");
                 }

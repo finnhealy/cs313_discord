@@ -34,6 +34,8 @@ public class webcamSender implements Runnable { // see the comments for videosen
         long elapsedTime;
         long sleepTime;
         byte[] audioData;
+        Thread m = new Thread(new src.MicSender(hostAddress, port));
+        m.start();
         try {
             System.out.println("Webcam sender Started");
             grabber = new OpenCVFrameGrabber(0);  // path to video file
