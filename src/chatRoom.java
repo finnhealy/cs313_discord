@@ -229,13 +229,14 @@ public class chatRoom {
             return;
         }
         if(message.contains("@sendFile")){
+            if(message.split(" : ").length == 3){ // if user does not specify to play video or livevideo just send with nooptionsspecified - image is detected automatically
+                message = message + " : NoOptionsSpecified";
+            }
             if(!updateFileDetails(message)){
                 chatTextArea.append("File not valid, received message:" + message + "\n");
                 return; // update file details also checks if file exists. if no, the request will not be sent to the server
             }
-            if(message.split(" : ").length == 3){ // if user does not specify to play video or livevideo just send with nooptionsspecified - image is detected automatically
-                message = message + " : NoOptionsSpecified";
-            }
+
         }
         if (!message.isEmpty()) {
             out.println(username + ": " + message);
