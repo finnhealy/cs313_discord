@@ -6,10 +6,15 @@ import java.awt.image.BufferedImage;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
+import javax.sound.sampled.AudioFormat;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.DataLine;
+import javax.sound.sampled.SourceDataLine;
 import javax.swing.*;
 import java.awt.*;
 import javax.imageio.ImageIO;
 import java.io.ByteArrayInputStream;
+import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class webcamReciever implements Runnable { // see the comments for videosender and reciever, very very similar but just uses frames from webcam
@@ -20,12 +25,14 @@ public class webcamReciever implements Runnable { // see the comments for videos
         this.running = running;
     }
     public static void main(String[] args) {
-       // webcamReciever webcamReciever = new webcamReciever(6001);
+       webcamReciever webcamReciever = new webcamReciever(new AtomicBoolean(true), 6001);
+       webcamReciever.run();
 
     }
 
     @Override
     public void run() {
+        System.out.println("Webcam Reciever Started");
         DatagramSocket socket = null;
         try {
             boolean frameSizeSet = false;
@@ -38,7 +45,7 @@ public class webcamReciever implements Runnable { // see the comments for videos
 
             // Create a JFrame to display the video
             JFrame frame = new JFrame("Received Webcam Stream");
-            frame.setResizable(false);
+            frame.setResizable(resizable);
             frame.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
             frame.addWindowListener(new WindowAdapter() {
                 @Override
@@ -55,6 +62,12 @@ public class webcamReciever implements Runnable { // see the comments for videos
             BufferedImage image;
             byte[] Data;
             ByteArrayInputStream bais;
+            AudioFormat format = new AudioFormat(48000, 16, 1, true, false);
+
+            DataLine.Info info = new DataLine.Info(SourceDataLine.class, format);
+            SourceDataLine speakers = (SourceDataLine) AudioSystem.getLine(info);
+            speakers.open(format); // opens a line to the speakers
+            speakers.start();
 
             while (running.get()) {
                 // Receive the UDP packet with the frame data
@@ -83,6 +96,8 @@ public class webcamReciever implements Runnable { // see the comments for videos
                         System.out.println("Failed to decode image.");
                     }
                 }else if(frameType == 1){
+                    byte[] audiodata = Arrays.copyOfRange(buffer, 1, packetLength);
+                    speakers.write(audiodata, 0, audiodata.length);
                     System.out.println("Audio frame recieved");
                 }
 

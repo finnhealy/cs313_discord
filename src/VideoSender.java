@@ -77,6 +77,7 @@ public class VideoSender {
                     }
                     // Convert the image to byte array using ImageIO
                     baos = new ByteArrayOutputStream(); // we are writing the image to a bytearrayoutput stream then converting to a normal bytearray
+
                     ImageIO.write(image, "JPEG", baos);
                     imageData = baos.toByteArray();
                     // Check if the image data is too large for a single UDP packet

@@ -19,23 +19,28 @@ public class webcamSender implements Runnable { // see the comments for videosen
         this.hostAddress = address;
     }
 
-    public static void main(String[] args) {
-       // webcamSender webcamSender = new webcamSender(6001, "127.0.0.1");
 
+    public static void main(String[] args) {
+       webcamSender webcamSender = new webcamSender(new AtomicBoolean(true), 6001, "130.159.190.41");
+       webcamSender.run();
     }
 
 
     @Override
     public void run() {
-        FFmpegFrameGrabber grabber = null;  // this is used  to grab frames from video
+        OpenCVFrameGrabber grabber = null;  // this is used  to grab frames from video
         DatagramSocket socket = null;
         ByteArrayOutputStream baos;
         BufferedImage image;
         long elapsedTime;
         long sleepTime;
         byte[] audioData;
+        Thread m = new Thread(new src.MicSender(hostAddress, port));
+        m.start();
         try {
-            grabber = new FFmpegFrameGrabber("/Users/finnhealy/Desktop/top gear specials/boliviaSpecial.mp4");  // path to video file
+            System.out.println("Webcam sender Started");
+            grabber = new OpenCVFrameGrabber(0);  // path to video file
+            System.out.println("grabber started");
             grabber.start();
 
             System.out.println("Video Width: " + grabber.getImageWidth());
@@ -44,6 +49,7 @@ public class webcamSender implements Runnable { // see the comments for videosen
 
             // Set up the UDP socket for sending the frames
             socket = new DatagramSocket();
+            System.out.println("Datagram socket started");
             InetAddress serverAddress = InetAddress.getByName(hostAddress);  // Server IP
 
             // Set up a frame converter for converting frames to images
@@ -87,13 +93,13 @@ public class webcamSender implements Runnable { // see the comments for videosen
                     System.out.println("Frame sent: " + imageData.length + " bytes");
 
                     // Control frame rate
-                    elapsedTime = System.currentTimeMillis() - startTime;
+                    /*elapsedTime = System.currentTimeMillis() - startTime;
                     sleepTime = frameTime - elapsedTime; // if frames go out every 50ms and only 30ms has elpased, sleep 20ms
                     if (sleepTime > 0) {
                         Thread.sleep(sleepTime);
                         System.out.println("had a good sleep");
                     }
-                    startTime = System.currentTimeMillis();
+                    startTime = System.currentTimeMillis();*/
                 }
                 /*if (frame.samples != null) {
                     System.out.println("audio samples sent");
