@@ -36,7 +36,7 @@ public class webcamReciever implements Runnable { // see the comments for videos
         DatagramSocket socket = null;
         try {
             boolean frameSizeSet = false;
-            boolean resizable = false;
+            boolean resizable = true;
             // Set up the UDP socket to listen on port 6000
             socket = new DatagramSocket(port);
             socket.setSoTimeout(8000);  // sets a timeout so if we dont recieve webcam data in 8 secs stop waiting
@@ -45,7 +45,7 @@ public class webcamReciever implements Runnable { // see the comments for videos
 
             // Create a JFrame to display the video
             JFrame frame = new JFrame("Received Webcam Stream");
-            frame.setResizable(false);
+            frame.setResizable(resizable);
             frame.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
             frame.addWindowListener(new WindowAdapter() {
                 @Override
