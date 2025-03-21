@@ -176,7 +176,7 @@ public class chatRoom {
             in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
 
             out.println(username);  //Sends name to server
-            chatTextArea.append("yWelcome to the DISORD chatroom.\nYou have been automatically placed in chatroom 1. \nTo change chatroom, please use the buttons provided, or if using terminal, type //->CHATROOMNUMBER.\nTo send private messages please type @username before your message.\nPrivate messages display only to the target user.\nYou do not need to be in the same chatroom as the recipient.\n");
+            chatTextArea.append("Welcome to the DISORD chatroom.\nYou have been automatically placed in chatroom 1. \nTo change chatroom, please use the buttons provided, or if using terminal, type //->CHATROOMNUMBER.\nTo send private messages please type @username before your message.\nPrivate messages display only to the target user.\nYou do not need to be in the same chatroom as the recipient.\n");
             new Thread(this::listenForMessages).start(); // thread for listening
 
         } catch (IOException e) {
@@ -232,6 +232,9 @@ public class chatRoom {
             if(!updateFileDetails(message)){
                 chatTextArea.append("File not valid, received message:" + message + "\n");
                 return; // update file details also checks if file exists. if no, the request will not be sent to the server
+            }
+            if(message.split(" : ").length == 3){ // if user does not specify to play video or livevideo just send with nooptionsspecified - image is detected automatically
+                message = message + " : NoOptionsSpecified";
             }
         }
         if (!message.isEmpty()) {
