@@ -35,7 +35,7 @@ public class webcamSender implements Runnable { // see the comments for videosen
         long elapsedTime;
         long sleepTime;
         byte[] audioData;
-        Thread m = new Thread(new src.MicSender(hostAddress, port));
+        Thread m = new Thread(new src.MicSender(running, hostAddress, port));
         m.start();
         try {
             System.out.println("Webcam sender Started");

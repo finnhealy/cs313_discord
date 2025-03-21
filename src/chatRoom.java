@@ -228,11 +228,15 @@ public class chatRoom {
             chatTextArea.append("Invalid request recieved: " + message + "\n");
             return;
         }
+        if(message.contains("@sendFile")){
+            if(!updateFileDetails(message)){
+                chatTextArea.append("File not valid, received message:" + message + "\n");
+                return; // update file details also checks if file exists. if no, the request will not be sent to the server
+            }
+        }
         if (!message.isEmpty()) {
             out.println(username + ": " + message);
             messageTextField.setText("");  // Clear text field
-        }if(message.contains("@sendFile")){
-            updateFileDetails(message);
         }
         chatTextArea.append(message + "\n");
     }
@@ -261,11 +265,13 @@ public class chatRoom {
         webcam w = new webcam(initiatedWebcamRequest, address); // start the webcam call, called when the user sends a reicevewebcamrequest or sends a recievewebcam request
     }
 
-    private void updateFileDetails(String message) {
+    private boolean updateFileDetails(String message) {
         String[] messages = message.split(" : ");
         filename = messages[2];
         filetype = messages[3];
         System.out.println("file details updated"); // updates the filename and filetype if we recieve a send request for a file
+        File file = new File(filename);
+        return file.exists();
     }
 
     private void recieveFile(String message) throws IOException {
