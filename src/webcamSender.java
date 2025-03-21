@@ -27,7 +27,7 @@ public class webcamSender implements Runnable { // see the comments for videosen
 
     @Override
     public void run() {
-        FFmpegFrameGrabber grabber = null;  // this is used  to grab frames from video
+        OpenCVFrameGrabber grabber = null;  // this is used  to grab frames from video
         DatagramSocket socket = null;
         ByteArrayOutputStream baos;
         BufferedImage image;
@@ -35,7 +35,9 @@ public class webcamSender implements Runnable { // see the comments for videosen
         long sleepTime;
         byte[] audioData;
         try {
-            grabber = new FFmpegFrameGrabber("/Users/finnhealy/Desktop/top gear specials/boliviaSpecial.mp4");  // path to video file
+            System.out.println("Webcam sender Started");
+            grabber = new OpenCVFrameGrabber(0);  // path to video file
+            System.out.println("grabber started");
             grabber.start();
 
             System.out.println("Video Width: " + grabber.getImageWidth());
@@ -44,6 +46,7 @@ public class webcamSender implements Runnable { // see the comments for videosen
 
             // Set up the UDP socket for sending the frames
             socket = new DatagramSocket();
+            System.out.println("Datagram socket started");
             InetAddress serverAddress = InetAddress.getByName(hostAddress);  // Server IP
 
             // Set up a frame converter for converting frames to images

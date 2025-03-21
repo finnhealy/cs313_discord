@@ -26,6 +26,7 @@ public class webcamReciever implements Runnable { // see the comments for videos
 
     @Override
     public void run() {
+        System.out.println("Webcam Reciever Started");
         DatagramSocket socket = null;
         try {
             boolean frameSizeSet = false;
