@@ -35,7 +35,7 @@ public class VideoSender {
         long sleepTime;
 
         try {
-            grabber = new FFmpegFrameGrabber(filepath);  // path to video file
+            grabber = new FFmpegFrameGrabber(filepath.trim());  // path to video file
             grabber.start();
             if (grabber.getImageWidth() > 640 || grabber.getImageHeight() > 360) { // limit the height and width to reduce image size
                grabber.setImageWidth(640);
