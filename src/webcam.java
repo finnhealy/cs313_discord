@@ -25,6 +25,6 @@ public class webcam {
     }
 
     public static void main(String[] args){
-        //new webcam(6001, 6000);
+        new webcam(args[0].equals("1"), args[1]);
     }
 }
