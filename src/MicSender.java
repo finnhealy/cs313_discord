@@ -5,17 +5,18 @@ import java.io.ByteArrayOutputStream;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class MicSender implements Runnable {
     String senderAddress;
     int senderPort;
-    public MicSender(String SenderAddress, int senderPort){
+    public MicSender(AtomicBoolean running, String SenderAddress, int senderPort){
         this.senderAddress = SenderAddress;
         this.senderPort = senderPort;
     }
 
     public static void main(String[] args) {
-        MicSender m = new MicSender("10.12.105.99", 6001);
+        MicSender m = new MicSender(new AtomicBoolean(true), "10.12.105.99", 6001);
         m.run();
     }
 
