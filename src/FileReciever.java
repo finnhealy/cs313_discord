@@ -1,6 +1,8 @@
 package src;
 
+import javax.imageio.ImageIO;
 import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -38,10 +40,10 @@ public class FileReciever implements Runnable {
         }
         fos.close();
         System.out.println("File received: " + file.getName());  // getname gets the name of a file if its a path
-        if (filetype.equals("image")){ // if its an image, display it
+        if (isImageFile(file)){ // if its an image, display it
             String filePath =  fileName;
             DisplayImage displayimage = new DisplayImage(filePath);
-        }if(filetype.equals("video")){ // if its a vidoe, display it using the desktop's preferred  method
+        }if(filetype.equals("video")){ // if its a video, display it using the desktop's preferred  method
             Desktop.getDesktop().open(new File(fileName));
 
         }
@@ -65,6 +67,16 @@ public class FileReciever implements Runnable {
                 System.out.println(e.getMessage());
                 throw new RuntimeException(e);
             }
+        }
+    }
+
+
+    public static boolean isImageFile(File file) {
+        try {
+            BufferedImage img = ImageIO.read(file);
+            return img != null;
+        } catch (IOException e) {
+            return false;
         }
     }
 }
