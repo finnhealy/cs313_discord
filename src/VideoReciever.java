@@ -15,7 +15,7 @@ public class VideoReciever {
         this.port = port;
     }
     public static void main(String[] args) {
-        VideoReciever video = new VideoReciever(6000);
+        VideoReciever video = new VideoReciever(5321);
         video.StreamVideo();
     }
 
@@ -49,11 +49,12 @@ public class VideoReciever {
                 int packetLength = packet.getLength();
                 // Convert the byte array into a BufferedImage
                 image = ImageIO.read(bais);
-                if(!frameSizeSet){
-                    frame.setSize(image.getWidth(), image.getHeight());
-                    frameSizeSet = true;
-                }
+
                 if (image != null) {
+                    if(!frameSizeSet){
+                        frame.setSize(image.getWidth(), image.getHeight());
+                        frameSizeSet = true;
+                    }
                     // Display the image on the JFrame
                     label.setIcon(new ImageIcon(image));
                     frame.repaint();

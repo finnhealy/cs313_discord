@@ -77,7 +77,7 @@ public class VideoSender {
                     }
                     // Convert the image to byte array using ImageIO
                     baos = new ByteArrayOutputStream(); // we are writing the image to a bytearrayoutput stream then converting to a normal bytearray
-                    baos.write(0);
+
                     ImageIO.write(image, "JPEG", baos);
                     imageData = baos.toByteArray();
                     // Check if the image data is too large for a single UDP packet
@@ -100,14 +100,6 @@ public class VideoSender {
                         System.out.println("had a good sleep");
                     }
                     startTime = System.currentTimeMillis();
-                }if(frame.samples != null){
-                    System.out.println("audio samples sent");
-                    baos = new ByteArrayOutputStream(); // we are writing the audio to a bytearrayoutput stream then converting to a normal bytearray
-                    baos.write(1); // writing a 1 so that the reciever knows its audio
-                    audioData = baos.toByteArray();
-                    packet = new DatagramPacket(audioData, audioData.length, serverAddress, port);
-                    socket.send(packet);
-
                 }
 
             }
