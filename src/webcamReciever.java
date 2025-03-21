@@ -14,6 +14,7 @@ import javax.swing.*;
 import java.awt.*;
 import javax.imageio.ImageIO;
 import java.io.ByteArrayInputStream;
+import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class webcamReciever implements Runnable { // see the comments for videosender and reciever, very very similar but just uses frames from webcam
@@ -24,7 +25,8 @@ public class webcamReciever implements Runnable { // see the comments for videos
         this.running = running;
     }
     public static void main(String[] args) {
-       // webcamReciever webcamReciever = new webcamReciever(6001);
+       webcamReciever webcamReciever = new webcamReciever(new AtomicBoolean(true), 6001);
+       webcamReciever.run();
 
     }
 
@@ -34,7 +36,7 @@ public class webcamReciever implements Runnable { // see the comments for videos
         DatagramSocket socket = null;
         try {
             boolean frameSizeSet = false;
-            boolean resizable = true;
+            boolean resizable = false;
             // Set up the UDP socket to listen on port 6000
             socket = new DatagramSocket(port);
             socket.setSoTimeout(8000);  // sets a timeout so if we dont recieve webcam data in 8 secs stop waiting
@@ -94,7 +96,8 @@ public class webcamReciever implements Runnable { // see the comments for videos
                         System.out.println("Failed to decode image.");
                     }
                 }else if(frameType == 1){
-                    speakers.write(Data, 1, Data.length - 1);
+                    byte[] audiodata = Arrays.copyOfRange(buffer, 1, packetLength);
+                    speakers.write(audiodata, 0, audiodata.length);
                     System.out.println("Audio frame recieved");
                 }
 

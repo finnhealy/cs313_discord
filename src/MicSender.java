@@ -15,13 +15,10 @@ public class MicSender implements Runnable {
     }
 
     public static void main(String[] args) {
-        MicSender m = new MicSender("localhost", 6001);
+        MicSender m = new MicSender("130.159.190.41", 6001);
+        m.run();
     }
 
-
-    private void Send(String SenderAddress, int senderPort){
-
-    }
 
     @Override
     public void run() {
@@ -43,18 +40,17 @@ public class MicSender implements Runnable {
             mic.start(); // start capture
             System.out.println("Using device: " + selectedInfo.getName());
 
-            System.out.println("Microphone opened. Sending data to " + SenderAddress + ":" + senderPort);
+            System.out.println("Microphone opened. Sending data to " + senderAddress + ":" + senderPort);
 
             byte[] buffer = new byte[4096];
 
             while (true) {
                 // 2) Read PCM data from microphone
                 int bytesRead = mic.read(buffer, 0, buffer.length); // read from the capture line
-                System.out.println("Mic first 8 bytes: ");
+                /*System.out.println("Mic first 8 bytes: ");
                 for (int i = 0; i < 8; i++) {
                     System.out.print(buffer[i] + " ");
-                }
-                System.out.println();
+                }*/
                 if (bytesRead > 0) {
                     ByteArrayOutputStream baos = new ByteArrayOutputStream();
                     baos.write(1); // 1 = audio
