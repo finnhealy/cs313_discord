@@ -15,7 +15,7 @@ public class MicSender implements Runnable {
     }
 
     public static void main(String[] args) {
-        MicSender m = new MicSender("130.159.190.41", 6001);
+        MicSender m = new MicSender("10.12.105.99", 6001);
         m.run();
     }
 
@@ -29,13 +29,13 @@ public class MicSender implements Runnable {
         try (DatagramSocket socket = new DatagramSocket()) {
             InetAddress address = InetAddress.getByName(senderAddress);
 
-            Mixer.Info selectedInfo = mixers[2]; // works on my macbook
-            Mixer mixer = AudioSystem.getMixer(selectedInfo); // get the mixer that has the info we want
+            Mixer.Info selectedInfo = mixers[2]; // works on lab computers, index 4 for my macbook
+            Mixer mixer = AudioSystem.getMixer(selectedInfo); // get the mixer that has the info we want, disablec currently uses sytems pecified default but leaving here for flexibility
 
             AudioFormat format = new AudioFormat(48000, 16, 1, true, false); // audio format that works on my macbook
             DataLine.Info dataLineInfo = new DataLine.Info(TargetDataLine.class, format); // starts capturing audio in the specified format
 
-            TargetDataLine mic = (TargetDataLine) mixer.getLine(dataLineInfo); // returns the mic capture line
+            TargetDataLine mic = (TargetDataLine) AudioSystem.getLine(dataLineInfo); // returns the mic capture line
             mic.open(format);
             mic.start(); // start capture
             System.out.println("Using device: " + selectedInfo.getName());
