@@ -21,7 +21,7 @@ public class webcamSender implements Runnable { // see the comments for videosen
 
 
     public static void main(String[] args) {
-       webcamSender webcamSender = new webcamSender(new AtomicBoolean(true), 6001, "130.159.190.41");
+       webcamSender webcamSender = new webcamSender(new AtomicBoolean(true), 6001, "localhost");
        webcamSender.run();
     }
 
@@ -40,12 +40,15 @@ public class webcamSender implements Runnable { // see the comments for videosen
         try {
             System.out.println("Webcam sender Started");
             grabber = new OpenCVFrameGrabber(0);  // path to video file
-            System.out.println("grabber started");
+            grabber.setImageWidth(640);
+            grabber.setImageHeight(360);
             grabber.start();
+            System.out.println("grabber started");
 
             System.out.println("Video Width: " + grabber.getImageWidth());
             System.out.println("Video Height: " + grabber.getImageHeight());
             System.out.println("Frame Rate: " + grabber.getFrameRate());
+
 
             // Set up the UDP socket for sending the frames
             socket = new DatagramSocket();

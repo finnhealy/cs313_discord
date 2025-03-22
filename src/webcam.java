@@ -7,6 +7,7 @@ public class webcam {
     // reciever on port 6001
     int sendPort = 6001 ;
     int recievePort = 6002;
+
     public webcam(boolean isInitiator, String address){ // class which spawns a webcamsend process and a webcamrecieve process using opposite ports depending on who initiated the call
         AtomicBoolean running = new AtomicBoolean(true);
         if (isInitiator){
