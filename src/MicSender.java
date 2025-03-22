@@ -23,6 +23,7 @@ public class MicSender implements Runnable {
 
     @Override
     public void run() {
+        System.out.println("sending audio to " + senderAddress);
         Mixer.Info[] mixers = AudioSystem.getMixerInfo();  // array of information about the audio ports
         for (int i = 0; i < mixers.length; i++) {
             System.out.println(i + ": " + mixers[i].getName() + " : " + mixers[i].getDescription()); // iterates through each port giving informations

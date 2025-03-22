@@ -80,7 +80,7 @@ public class webcamReciever implements Runnable { // see the comments for videos
                 // Convert the byte array into a BufferedImage
                 int frameType = bais.read();
                 if(frameType == 0){
-                    System.out.println("Frame type: " + frameType);
+                    //System.out.println("Frame type: " + frameType);
                     image = ImageIO.read(bais);
                     if(!frameSizeSet){ // if frame size hasnt been set yet set it to image width and height
                         frame.setSize(image.getWidth(), image.getHeight());
@@ -91,14 +91,14 @@ public class webcamReciever implements Runnable { // see the comments for videos
                         // Display the image on the JFrame
                         label.setIcon(new ImageIcon(image));
                         frame.repaint();
-                        System.out.println("Frame received: " + packetLength + " bytes");
+                        //System.out.println("Frame received: " + packetLength + " bytes");
                     } else {
                         System.out.println("Failed to decode image.");
                     }
                 }else if(frameType == 1){
                     byte[] audiodata = Arrays.copyOfRange(buffer, 1, packetLength);
                     speakers.write(audiodata, 0, audiodata.length);
-                    System.out.println("Audio frame recieved");
+                    //System.out.println("Audio frame recieved");
                 }
 
             }
