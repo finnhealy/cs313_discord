@@ -46,13 +46,13 @@ public class ColourChangeTest {
         for (Thread a : listenerThreads) {
             a.join();
         }
-        int size = 0;
         boolean testpass = CheckColorTest(results);
         if(testpass){
             System.out.println("test passed");
         }else{
             System.out.println("test failed");
         }
+        printResults();
 
         // Wait for all Sender Threads to finish
 
@@ -65,18 +65,17 @@ public class ColourChangeTest {
         List<String> input = new ArrayList<>();
         try{
             Socket echoSocket = new Socket("localhost", 1234); // connects to server
+            echoSocket.setSoTimeout(5000); // this will end the test if no color changes recieved in 5 seconds
             BufferedReader in = new BufferedReader(new InputStreamReader(echoSocket.getInputStream())); // used to get input from server
             PrintWriter out = new PrintWriter(echoSocket.getOutputStream(), true); // used to print to server
             out.println("Listener_" + id);
             in.readLine();
-            while(sendersCompleted.get() < 5){
-                listenersReady.incrementAndGet();
-                if(in.ready()){
-                    input.add(in.readLine());
-                }
+            listenersReady.incrementAndGet();
+            while(true){
+                input.add(in.readLine());
             }
         }catch(IOException e){
-            System.out.println(e);
+            System.out.println("Server has processed all changes");
         }
         synchronized (results){
             results.add(input);
@@ -102,11 +101,15 @@ public class ColourChangeTest {
         }catch (IOException e) {
             throw new RuntimeException(e);
         }
-        try {
-            Thread.sleep(10000);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
         sendersCompleted.incrementAndGet();
     }
+
+    private static void printResults() {
+        for (int i = 0; i < results.size(); i++) {
+            List<String> innerList = results.get(i);
+            System.out.println("Sublist " + i + ": " + innerList);
+        }
+    }
 }
+
+

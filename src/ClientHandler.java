@@ -154,7 +154,7 @@ public class ClientHandler implements Runnable {
             }
             String color = messageSplit[2].trim();
             colourChangeHandler.addToQueue(new ColorRequest(chatroom, color));
-            //handleColourChange(color); this is the non thread safe implementation
+            //handleColourChange(color);  this is the non thread safe implementation
             return;
         }
 
