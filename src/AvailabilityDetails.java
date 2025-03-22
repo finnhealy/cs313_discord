@@ -14,6 +14,12 @@ public class AvailabilityDetails { //  this is a class used to store the amount 
     // if i was to use normal integers then two operations -> getting the value of the integer and then changing it
     // if interrupt happens after you get the value but before updating it, race conditions are caused.
     public void availabilityDecrease(){
+
+        try {
+            Thread.sleep(1);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
         usersAvailable.decrementAndGet();
     }
     public int getAvailability(){
