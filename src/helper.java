@@ -94,7 +94,7 @@ public  class helper { // this is a helper class to handle validation
             if(messageSplit.length != 2){
                 return false;
             }
-            if(!messageSplit[0].trim().equals("@webcamRecieve")){
+            if(!messageSplit[0].trim().equals("@webcamReceive")){
                 return false;
             }
         }catch(Exception e){

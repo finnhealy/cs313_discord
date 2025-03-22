@@ -191,7 +191,7 @@ public class chatRoom {
         String message = messageTextField.getText().trim();
         System.out.println("sent" + message);
 
-        if(message.contains("@recieveFile")){ // if the client sends a message asking to recieve a file, we need to
+        if(message.contains("@receiveFile")){ // if the client sends a message asking to recieve a file, we need to
             chatTextArea.append(message + "\n"); // add on their ip address and a port number before sending it out
             System.out.println("recieving file"); // and also start the socketserver to recieve the file
             recieveFile(message);
@@ -201,7 +201,7 @@ public class chatRoom {
             System.out.println(message);
             return;
         }
-        if(message.contains("@webcamRecieve")){ // very similar to file recieve request
+        if(message.contains("@webcamReceive")){ // very similar to file recieve request
             if(helper.isValidWebcamRecieveRequest(message)) { // we need to add one their ip address
                 chatTextArea.append(message + "\n"); // and set a flag to know who initiated the webcam call
                 initiatedWebcamRequest = false; // flag is used to determien who gets which port number
@@ -256,7 +256,7 @@ public class chatRoom {
         String[] messages = message.split(" : ");
         String target  = messages[1];
         String portNumber = "5321";
-        String output = "@recieveFile : " + target + " : " + hostAddress + " : " + portNumber;
+        String output = "@receiveFile : " + target + " : " + hostAddress + " : " + portNumber;
         return output; // adds on the portnumber, ip address.
     }
 
@@ -301,9 +301,9 @@ public class chatRoom {
                         System.out.println("handling send request");
                         handleIncomingSendRequest(message);
                     }
-                    if(message.contains("@recieveFile")){
+                    if(message.contains("@receiveFile")){
                         handleIncomingRecieveRequest(message);
-                    }if(message.contains("@webcamRecieve")){
+                    }if(message.contains("@webcamReceive")){
                         System.out.println("recieved webcam recieve request, starting webcam");
                         webcamAddress  = message.split(":")[2].trim();
                         startWebcam(webcamAddress);
