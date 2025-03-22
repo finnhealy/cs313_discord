@@ -43,13 +43,14 @@ public class FileReciever implements Runnable {
         if (isImageFile(file)){ // if its an image, display it
             String filePath =  fileName;
             DisplayImage displayimage = new DisplayImage(filePath);
-        }if(filetype.equals("video")){ // if its a video, display it using the desktop's preferred  method
+        }if(isVideoFile(file)){ // if its a video, display it using the desktop's preferred  method
             Desktop.getDesktop().open(new File(fileName));
-
         }
         serverSocket.close();
 
     }
+
+
 
     public static void main(String[] args) throws IOException {
         FileReciever fileReciever = new FileReciever(Integer.parseInt(args[0]), args[1], args[2]); // main method allows testing in isolation
@@ -78,5 +79,17 @@ public class FileReciever implements Runnable {
         } catch (IOException e) {
             return false;
         }
+    }
+
+    private static boolean isVideoFile(File file) {
+        String[] videoExtensions = { "mp4", "avi", "mov", "mkv", "flv", "wmv", "webm" };
+        String name = file.getName().toLowerCase();
+
+        for (String ext : videoExtensions) {
+            if (name.endsWith("." + ext)) {
+                return true;
+            }
+        }
+        return false;
     }
 }
