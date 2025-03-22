@@ -37,12 +37,14 @@ public class chatRoom {
     private BufferedReader in;
     private String username;
     private String availability = "Available";
+    private String hostAddress; // this is the user's ip address
+
     private String filename;
-    private String filetype;
-    private String hostAddress;
+    private String filetype; // fields used to store detail or incoming file sharing request
+
     private boolean initiatedWebcamRequest;
-    private String webcamFriend;
-    private String webcamAddress;
+    private String webcamTarget;
+    private String webcamAddress; // fields used to store detail of incoming webcam request
     public chatRoom(String username, String serverAddress, int port) {
         Socket socket = new Socket();
         try{
@@ -262,7 +264,7 @@ public class chatRoom {
 
     private void updateWebcamRecieveDetails(String message) {
         String[] messageSplit = message.split(":");
-        webcamFriend = messageSplit[1].trim(); // stores the name of the client we wish to web call with, not used currently
+        webcamTarget = messageSplit[1].trim(); // stores the name of the client we wish to web call with, not used currently
     }
 
     private void startWebcam(String address) {
