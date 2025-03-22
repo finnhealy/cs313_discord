@@ -256,8 +256,7 @@ public class chatRoom {
         String[] messages = message.split(" : ");
         String target  = messages[1];
         String portNumber = "5321";
-        String filename = messages[2];
-        String output = "@recieveFile : " + target + " : " + hostAddress + " : " + portNumber + " : " + filename;
+        String output = "@recieveFile : " + target + " : " + hostAddress + " : " + portNumber;
         return output; // adds on the portnumber, ip address.
     }
 
@@ -283,8 +282,8 @@ public class chatRoom {
     private void recieveFile(String message) throws IOException {
         String[] messageParts = message.split(" : ");
         String port = "5321"; // change this to modify port used for file recieving (file sender  port would also need updated)
-        String file = messageParts[2]; //
-        Thread t = new Thread(new src.FileReciever(Integer.parseInt(port), file, filetype));
+        // String file = messageParts[2]; //
+        Thread t = new Thread(new src.FileReciever(Integer.parseInt(port), filename, filetype));
         t.start(); // this is called when the user enters a filerecieverequest, starts the socketserver
     }
 
