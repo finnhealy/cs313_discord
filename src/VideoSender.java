@@ -33,6 +33,8 @@ public class VideoSender {
         BufferedImage image;
         long elapsedTime;
         long sleepTime;
+        DatagramPacket inputData = new DatagramPacket(new byte[1024], 1024);
+
 
         try {
             grabber = new FFmpegFrameGrabber(filepath.trim());  // path to video file
@@ -48,6 +50,7 @@ public class VideoSender {
 
             // Set up the UDP socket for sending the frames
             socket = new DatagramSocket();
+            socket.setSoTimeout(1);
             InetAddress serverAddress = InetAddress.getByName(hostAddress);  // Server IP
 
             // Set up a frame converter for converting frames to images
@@ -91,6 +94,16 @@ public class VideoSender {
                     // Send the frame over UDP
                     socket.send(packet);
                     System.out.println("Frame sent: " + imageData.length + " bytes");
+
+                    try{
+                        socket.receive(inputData);
+                        if (inputData.getLength() > 0){
+                            break;
+                        }
+                    }catch(Exception e){
+                    }
+
+
 
                     // Control frame rate
                     elapsedTime = System.currentTimeMillis() - startTime;
