@@ -13,13 +13,11 @@ public class FileReciever implements Runnable {
     int portNumber;
     String fileName;
     String filetype;
-    AtomicBoolean fileServiceBusy;
-    public FileReciever(int portNumber, String fileName, String filetype, AtomicBoolean fileServiceBusy){
+    public FileReciever(int portNumber, String fileName, String filetype){
         System.out.println("file recieve being initiated with port: " + portNumber + "file: " + fileName);
         this.portNumber = portNumber; // takes in a portnumber, filename and filetype
         this.fileName = fileName; // this could also be a full path if you want to save the file somewhere other than project folder
         this.filetype = filetype;
-        this.fileServiceBusy = fileServiceBusy;
     }
 
 
@@ -56,7 +54,7 @@ public class FileReciever implements Runnable {
 
 
     public static void main(String[] args) throws IOException {
-        FileReciever fileReciever = new FileReciever(Integer.parseInt(args[0]), args[1], args[2], new AtomicBoolean(true)); // main method allows testing in isolation
+        FileReciever fileReciever = new FileReciever(Integer.parseInt(args[0]), args[1], args[2]); // main method allows testing in isolation
     }
 
     @Override
@@ -72,8 +70,7 @@ public class FileReciever implements Runnable {
                 throw new RuntimeException(e);
             }
         }
-        fileServiceBusy.set(false);
-        System.out.println("file receiving completed, fileservicebusy set to false");
+        chatRoom.resetFileRecords();
     }
 
 

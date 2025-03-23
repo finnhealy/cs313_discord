@@ -19,14 +19,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class webcamReciever implements Runnable { // see the comments for videosender and reciever, very very similar but just uses frames from webcam
     int port;
     AtomicBoolean running;
-    AtomicBoolean webcamBusy;
-    public webcamReciever(AtomicBoolean running, int port, AtomicBoolean webcamBusy) {
+    public webcamReciever(AtomicBoolean running, int port) {
         this.port = port;
         this.running = running;
-        this.webcamBusy = webcamBusy;
+
     }
     public static void main(String[] args) {
-       webcamReciever webcamReciever = new webcamReciever(new AtomicBoolean(true), 6001, new AtomicBoolean(true));
+       webcamReciever webcamReciever = new webcamReciever(new AtomicBoolean(true), 6001);
        webcamReciever.run();
 
     }
@@ -51,9 +50,8 @@ public class webcamReciever implements Runnable { // see the comments for videos
             frame.addWindowListener(new WindowAdapter() {
                 @Override
                 public void windowClosing(WindowEvent e) {
-                    System.out.println("Cleaning up resources before closing..., setting webcamBusy to false");
+                    System.out.println("Cleaning up resources before closing...");
                     running.set(false);
-                    webcamBusy.set(false);
 
                 }
             });
@@ -83,10 +81,9 @@ public class webcamReciever implements Runnable { // see the comments for videos
                 // Convert the byte array into a BufferedImage
                 int frameType = bais.read();
                 if(frameType == 3){
-                    System.out.println("received 3 code (exit), setting webcambusy to false");
+                    System.out.println("received 3 code (exit)");
                     running.set(false);
                     frame.dispose();
-                    webcamBusy.set(false);
                     socket.close();
                     break;
                 }
@@ -114,6 +111,7 @@ public class webcamReciever implements Runnable { // see the comments for videos
 
             }
             System.out.println("value of running variable is" + running.get());
+            chatRoom.resetWebcamRecords();
             System.out.println("closing socket");
             socket.close();
 
