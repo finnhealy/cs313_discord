@@ -3,6 +3,7 @@ package src;
 import java.io.*;
 import java.net.Socket;
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class FileSender implements Runnable {
     Socket echoSocket;
@@ -11,13 +12,15 @@ public class FileSender implements Runnable {
     String fileType;
     int port;
     String hostName;
-    public FileSender(String hostName, int portNumber, String file, String filetype) {
+    AtomicBoolean fileServiceBusy;
+    public FileSender(String hostName, int portNumber, String file, String filetype, AtomicBoolean fileServiceBusy) {
         System.out.println("file send being initiayed with host " + hostName + "port : " + portNumber + "file : " + file);
         System.out.println("[SYSTEM]: Connected to " + hostName + ":" + portNumber);
         this.file = file;
         this.fileType = filetype; // reads in the ip address and portnumber to send file to, the name of the file and the type of the file
         this.port = portNumber;
         this.hostName = hostName;
+        this.fileServiceBusy = fileServiceBusy;
     }
 
 
@@ -66,5 +69,7 @@ public class FileSender implements Runnable {
         }else{
         handleOutgoingFile(file, out, echoSocket, fileType, hostName, port); // otherwise send the file
         }
+        fileServiceBusy.set(false);
+        System.out.println("file sending completed, fileServiceBusy set to false");
     }
 }

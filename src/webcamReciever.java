@@ -5,7 +5,6 @@ import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-import java.net.InetAddress;
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.DataLine;
@@ -20,12 +19,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class webcamReciever implements Runnable { // see the comments for videosender and reciever, very very similar but just uses frames from webcam
     int port;
     AtomicBoolean running;
-    public webcamReciever( AtomicBoolean running, int port) {
+    AtomicBoolean webcamBusy;
+    public webcamReciever(AtomicBoolean running, int port, AtomicBoolean webcamBusy) {
         this.port = port;
         this.running = running;
+        this.webcamBusy = webcamBusy;
     }
     public static void main(String[] args) {
-       webcamReciever webcamReciever = new webcamReciever(new AtomicBoolean(true), 6001);
+       webcamReciever webcamReciever = new webcamReciever(new AtomicBoolean(true), 6001, new AtomicBoolean(true));
        webcamReciever.run();
 
     }
@@ -50,8 +51,10 @@ public class webcamReciever implements Runnable { // see the comments for videos
             frame.addWindowListener(new WindowAdapter() {
                 @Override
                 public void windowClosing(WindowEvent e) {
-                    System.out.println("Cleaning up resources before closing...");
+                    System.out.println("Cleaning up resources before closing..., setting webcamBusy to false");
                     running.set(false);
+                    webcamBusy.set(false);
+
                 }
             });
             frame.setSize(640, 480);
@@ -80,9 +83,10 @@ public class webcamReciever implements Runnable { // see the comments for videos
                 // Convert the byte array into a BufferedImage
                 int frameType = bais.read();
                 if(frameType == 3){
-                    System.out.println("received 3 code (exit)");
+                    System.out.println("received 3 code (exit), setting webcambusy to false");
                     running.set(false);
                     frame.dispose();
+                    webcamBusy.set(false);
                     socket.close();
                     break;
                 }
