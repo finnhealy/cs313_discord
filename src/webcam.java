@@ -7,8 +7,8 @@ public class webcam {
     // reciever on port 6001
     int sendPort = 6001 ;
     int recievePort = 6002;
-
     public webcam(boolean isInitiator, String address){ // class which spawns a webcamsend process and a webcamrecieve process using opposite ports depending on who initiated the call
+        System.out.println("webcam class has been called");
         AtomicBoolean running = new AtomicBoolean(true);
         if (isInitiator){
             this.sendPort = 6001;
@@ -23,6 +23,7 @@ public class webcam {
         r.start();
         Thread s = new Thread(new src.webcamSender(running, sendPort, address));
         s.start();
+
     }
 
     public static void main(String[] args){

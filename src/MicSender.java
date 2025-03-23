@@ -10,9 +10,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class MicSender implements Runnable {
     String senderAddress;
     int senderPort;
+    AtomicBoolean running;
     public MicSender(AtomicBoolean running, String SenderAddress, int senderPort){
         this.senderAddress = SenderAddress;
         this.senderPort = senderPort;
+        this.running = running;
     }
 
     public static void main(String[] args) {
@@ -46,7 +48,7 @@ public class MicSender implements Runnable {
 
             byte[] buffer = new byte[4096];
 
-            while (true) {
+            while (running.get()) {
                 // 2) Read PCM data from microphone
                 int bytesRead = mic.read(buffer, 0, buffer.length); // read from the capture line
                 /*System.out.println("Mic first 8 bytes: ");

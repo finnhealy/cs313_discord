@@ -3,6 +3,7 @@ package src;
 import java.io.*;
 import java.net.Socket;
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class FileSender implements Runnable {
     Socket echoSocket;
@@ -66,5 +67,6 @@ public class FileSender implements Runnable {
         }else{
         handleOutgoingFile(file, out, echoSocket, fileType, hostName, port); // otherwise send the file
         }
+        chatRoom.resetFileRecords();
     }
 }

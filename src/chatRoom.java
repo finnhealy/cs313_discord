@@ -5,12 +5,11 @@ import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.*;
-import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
-import java.net.UnknownHostException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class chatRoom {
     private JPanel mainPanel;
@@ -39,12 +38,16 @@ public class chatRoom {
     private String availability = "Available";
     private String hostAddress; // this is the user's ip address
 
-    private String filename;
-    private String filetype; // fields used to store detail or incoming file sharing request
+     // used to keep track of wether the user is available for live video sharing requests
+    private static String filename;
+    private static String filetype; // fields used to store detail or incoming file sharing request
+    private static Boolean fileServiceBusy = false; // used to keep track of wether the user is available for file sharing requests
 
     private boolean initiatedWebcamRequest;
-    private String webcamTarget;
-    private String webcamAddress; // fields used to store detail of incoming webcam request
+    private static String webcamTarget;
+    private static String webcamAddress; // fields used to store detail of incoming webcam request
+    private static Boolean webcamBusy = false; // used to keep track of wether the user is available for webcam calls
+
     public chatRoom(String username, String serverAddress, int port) {
         Socket socket = new Socket();
         try{
@@ -191,6 +194,13 @@ public class chatRoom {
         String message = messageTextField.getText().trim();
         System.out.println("sent" + message);
 
+        if(message.contains("debug")){
+            System.out.println("WebcamBusy : " + webcamBusy);
+            System.out.println("file sharing busy: " + fileServiceBusy);
+            messageTextField.setText("");
+            return;
+        }
+
         if(message.contains("@receiveFile")){ // if the client sends a message asking to recieve a file, we need to
             chatTextArea.append(message + "\n"); // add on their ip address and a port number before sending it out
             System.out.println("recieving file"); // and also start the socketserver to recieve the file
@@ -204,7 +214,7 @@ public class chatRoom {
         if(message.contains("@webcamReceive")){ // very similar to file recieve request
             if(helper.isValidWebcamRecieveRequest(message)) { // we need to add one their ip address
                 chatTextArea.append(message + "\n"); // and set a flag to know who initiated the webcam call
-                initiatedWebcamRequest = false; // flag is used to determien who gets which port number
+                initiatedWebcamRequest = false; // flag is used to determine who gets which port number
                 System.out.println("sent webcam recieve request, starting webcam");
                 message = addWebcamDetails(message); // add on the ip address and sent the request
                 updateWebcamRecieveDetails(message);
@@ -217,6 +227,7 @@ public class chatRoom {
             return;
         }
         if(message.contains("@webcamSend")){ // if a client initiates a webcam call
+            webcamBusy = true; // user is now unavailable for webcam requests
             if(helper.isValidWebcamSendRequest(message)) {
                 chatTextArea.append(message + "\n");
                 initiatedWebcamRequest = true; // set the flag so we know which port numbers to use for the call
@@ -231,6 +242,7 @@ public class chatRoom {
             return;
         }
         if(message.contains("@sendFile")){
+            fileServiceBusy = true; // user is now unavailable for webcam requests
             if(message.split(" : ").length == 3){ // if user does not specify to play video or livevideo just send with nooptionsspecified - image is detected automatically
                 message = message + " : NoOptionsSpecified";
             }
@@ -298,6 +310,7 @@ public class chatRoom {
                     handleColorChange(message);
                 }else{
                     if(message.contains("@sendFile")){
+                        fileServiceBusy = true; // user has received a request and is now unavailable for file services until services have been concluded or response is rejected
                         System.out.println("handling send request");
                         handleIncomingSendRequest(message);
                     }
@@ -308,6 +321,7 @@ public class chatRoom {
                         webcamAddress  = message.split(":")[2].trim();
                         startWebcam(webcamAddress);
                     }if(message.contains("@webcamSend")){
+                        webcamBusy = true; // user has received a request and is now unavailable for webcam until services have been concluded or response is rejected
                         webcamAddress  = message.split(":")[2].trim();
                     }
                     SwingUtilities.invokeLater(() -> chatTextArea.append(receivedMessage + "\n"));
@@ -369,6 +383,20 @@ public class chatRoom {
         SwingUtilities.invokeLater(() -> new chatRoom(username, serverAddress, 1234));
 
     }
+
+    public static void resetFileRecords(){
+        filename = "";
+        filetype = "";
+        fileServiceBusy = false;
+    }
+
+    public static void resetWebcamRecords(){
+        webcamTarget = "";
+        webcamAddress = "";
+        webcamBusy = false;
+    }
+
+
 
 
 }

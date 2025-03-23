@@ -5,7 +5,6 @@ import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-import java.net.InetAddress;
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.DataLine;
@@ -20,9 +19,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class webcamReciever implements Runnable { // see the comments for videosender and reciever, very very similar but just uses frames from webcam
     int port;
     AtomicBoolean running;
-    public webcamReciever( AtomicBoolean running, int port) {
+    public webcamReciever(AtomicBoolean running, int port) {
         this.port = port;
         this.running = running;
+
     }
     public static void main(String[] args) {
        webcamReciever webcamReciever = new webcamReciever(new AtomicBoolean(true), 6001);
@@ -46,12 +46,13 @@ public class webcamReciever implements Runnable { // see the comments for videos
             // Create a JFrame to display the video
             JFrame frame = new JFrame("Received Webcam Stream");
             frame.setResizable(resizable);
-            frame.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
+            frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
             frame.addWindowListener(new WindowAdapter() {
                 @Override
                 public void windowClosing(WindowEvent e) {
                     System.out.println("Cleaning up resources before closing...");
                     running.set(false);
+
                 }
             });
             frame.setSize(640, 480);
@@ -79,6 +80,13 @@ public class webcamReciever implements Runnable { // see the comments for videos
                 int packetLength = packet.getLength();
                 // Convert the byte array into a BufferedImage
                 int frameType = bais.read();
+                if(frameType == 3){
+                    System.out.println("received 3 code (exit)");
+                    running.set(false);
+                    frame.dispose();
+                    socket.close();
+                    break;
+                }
                 if(frameType == 0){
                     //System.out.println("Frame type: " + frameType);
                     image = ImageIO.read(bais);
@@ -103,6 +111,7 @@ public class webcamReciever implements Runnable { // see the comments for videos
 
             }
             System.out.println("value of running variable is" + running.get());
+            chatRoom.resetWebcamRecords();
             System.out.println("closing socket");
             socket.close();
 

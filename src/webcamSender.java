@@ -114,6 +114,12 @@ public class webcamSender implements Runnable { // see the comments for videosen
 
                 }*/
             }
+            byte[] output = new byte[1];
+            output[0] = 3;
+            System.out.println("sent 3 code (exit)");
+            packet = new DatagramPacket(output, output.length, serverAddress, port);
+            socket.send(packet);
+            socket.close();
 
 
         } catch (Exception e) {

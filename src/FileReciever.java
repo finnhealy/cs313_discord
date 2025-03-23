@@ -6,6 +6,7 @@ import java.awt.image.BufferedImage;
 import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 
 public class FileReciever implements Runnable {
@@ -69,6 +70,7 @@ public class FileReciever implements Runnable {
                 throw new RuntimeException(e);
             }
         }
+        chatRoom.resetFileRecords();
     }
 
 
