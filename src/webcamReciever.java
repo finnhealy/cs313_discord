@@ -46,7 +46,7 @@ public class webcamReciever implements Runnable { // see the comments for videos
             // Create a JFrame to display the video
             JFrame frame = new JFrame("Received Webcam Stream");
             frame.setResizable(resizable);
-            frame.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
+            frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
             frame.addWindowListener(new WindowAdapter() {
                 @Override
                 public void windowClosing(WindowEvent e) {
@@ -79,6 +79,13 @@ public class webcamReciever implements Runnable { // see the comments for videos
                 int packetLength = packet.getLength();
                 // Convert the byte array into a BufferedImage
                 int frameType = bais.read();
+                if(frameType == 3){
+                    System.out.println("received 3 code (exit)");
+                    running.set(false);
+                    frame.dispose();
+                    socket.close();
+                    break;
+                }
                 if(frameType == 0){
                     //System.out.println("Frame type: " + frameType);
                     image = ImageIO.read(bais);
