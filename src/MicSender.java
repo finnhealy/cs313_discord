@@ -18,7 +18,7 @@ public class MicSender implements Runnable {
     }
 
     public static void main(String[] args) {
-        MicSender m = new MicSender(new AtomicBoolean(true), "10.12.105.99", 6001);
+        MicSender m = new MicSender(new AtomicBoolean(true), "localhost", 6001);
         m.run();
     }
 

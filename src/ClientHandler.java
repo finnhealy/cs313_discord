@@ -126,6 +126,14 @@ public class ClientHandler implements Runnable {
             return;
         }
 
+        if(input.contains("@RejectFileRequest")){
+            handleFileRequestRejection(input);
+        }
+
+        if(input.contains("@RejectWebcamRequest")){
+            handleWebcamRequestRejection(input);
+        }
+
 
 
         if(input.contains("@availabilityRequest")){ // a user is asking for the availability in their chatroom
@@ -135,9 +143,11 @@ public class ClientHandler implements Runnable {
 
         if(input.contains("@webcamSend")){ // a  user is trying to initiate a webcam call with another user
             handleWebcamInitiator(input);
+            return;
         }
         if(input.contains("@webcamReceive")){ // a user is repsonding to a webcam initiation request
             handleWebcamRecipient(input);
+            return;
         }
 
         if(input.contains("@availability")){ // a user is updating their availability status
@@ -177,12 +187,30 @@ public class ClientHandler implements Runnable {
         broadcastMessage(input); // if none of these commands are seen, its a normal message so broadcast it to that chatroom
     }
 
+    private void handleWebcamRequestRejection(String input) {
+        String[] messageSplit = input.split(":");
+        String target = messageSplit[2].trim();
+        clientWriters.get(target).println("@RejectWebcamRequest" + " : " + clientID);
+
+    }
+
+    private void handleFileRequestRejection(String input) {
+        String[] messageSplit = input.split(":");
+        String target = messageSplit[2].trim();
+        System.out.println(input);
+        clientWriters.get(target).println("@RejectFileRequest" + " : " + clientID);
+    }
+
     private void handleWebcamRecipient(String input) { // user is responding to a webcam initiation request
 
         String[] messageSplit = input.split(":"); // splits it up by " : "
         String target = messageSplit[2].trim(); // get the client they wish to video call with
         String address = messageSplit[3].trim(); // get the users IP address
-        clientWriters.get(target).println("@webcamReceive" + " : " + clientID + " : " + address); // send message to other party with the clients name and ip address
+        if(clientWriters.containsKey(target)){
+            clientWriters.get(target).println("@webcamReceive" + " : " + clientID + " : " + address); // send message to other party with the clients name and ip address
+        }else{
+            out.println("@RejectWebcamRequest" + " : " + target); // spoof a rejection request from non exsistent client so exsiting client cancels request
+        }
 
     }
 
@@ -191,7 +219,11 @@ public class ClientHandler implements Runnable {
         String[] messageSplit = input.split(":");  // very similar to handleWebcamRecipient method
         String target = messageSplit[2].trim();
         String address = messageSplit[3].trim();
-        clientWriters.get(target).println("@webcamSend" + " : " + clientID + " : " + address);  // send message to other party with the clients name and ip address
+        if(clientWriters.containsKey(target)){
+            clientWriters.get(target).println("@webcamSend" + " : " + clientID + " : " + address);  // send message to other party with the clients name and ip address
+        }else{
+            out.println("@RejectWebcamRequest" + " : " + target); // spoof a rejection request from non exsistent client so exsiting client cancels request
+        }
 
     }
 
@@ -205,10 +237,15 @@ public class ClientHandler implements Runnable {
         String target = message[1].trim();
         String address = message[2].trim(); // sends a message to the file sender with the clientname, ip address and port
         String port = message[3].trim(); // note : port is set at 5321 ( i think) so probably not needed but gives flexibility to change port if needed
-        clientWriters.get(target).println(clientID + " : @receiveFile " + " : " + address + " : " + port); // send message to that recipent
+        if(clientWriters.containsKey(target)){
+            clientWriters.get(target).println(clientID + " : @receiveFile " + " : " + address + " : " + port); // send message to that recipent
+        }else{
+            out.println("@RejectWebcamRequest" + " : " + target); // spoof a rejection request from non exsistent client so exsiting client cancels request
+        }
     }
 
     private void handleSenderRequest(String input) { // user is requesting to send a file to another user
+        System.out.println("Handling sender request");
         if(!helper.isValidSenderRequest(input)){
             out.println("invalid sender request. request recieved: " + input);
             return;
@@ -220,7 +257,11 @@ public class ClientHandler implements Runnable {
         String filetype = message[3].trim(); // the filetype can be image, video or livevideo. anything else will be stored as a normal file and not displayed
         File file = new File(filePath);
         String fileName = file.getName();
-        clientWriters.get(reciever).println(clientID + " : @sendFile " + " : " + fileName + " : " + filetype); // send message to that recipent
+        if(clientWriters.containsKey(reciever)){
+            clientWriters.get(reciever).println(clientID + " : @sendFile " + " : " + fileName + " : " + filetype); // send message to that recipent
+        }else{
+            out.println("@RejectFileRequest" + " : " + reciever); // spoof a rejection request from non exsistent client so exsiting client cancels request
+        }
 
 
     }

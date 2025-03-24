@@ -42,6 +42,8 @@ public class chatRoom {
     private static String filename;
     private static String filetype; // fields used to store detail or incoming file sharing request
     private static Boolean fileServiceBusy = false; // used to keep track of wether the user is available for file sharing requests
+    private static String fileTarget; // user we are sending/ receving file from
+    private static Boolean isFileReceiver;
 
     private boolean initiatedWebcamRequest;
     private static String webcamTarget;
@@ -197,11 +199,29 @@ public class chatRoom {
         if(message.contains("debug")){
             System.out.println("WebcamBusy : " + webcamBusy);
             System.out.println("file sharing busy: " + fileServiceBusy);
+            System.out.println("file sharing fields are " + fileTarget + " " +  filename + " " + filetype + " filereceiver : " + isFileReceiver);
+            System.out.println("webcam fields are " + webcamTarget + " " + webcamAddress + "initiated: " + initiatedWebcamRequest);
+
             messageTextField.setText("");
             return;
         }
 
+        if(message.contains("@RejectWebcamRequest")){
+            resetWebcamRecords();
+        }
+
+        if(message.contains("@RejectFileRequest")){
+            resetFileRecords();
+        }
+
+
         if(message.contains("@receiveFile")){ // if the client sends a message asking to recieve a file, we need to
+            if (!message.split(" : ")[1].equals(fileTarget) || !isFileReceiver){
+                chatTextArea.append(message + "\n");
+                chatTextArea.append("you do not have an active send request from this user\n");
+                messageTextField.setText("");
+                return;
+            }
             chatTextArea.append(message + "\n"); // add on their ip address and a port number before sending it out
             System.out.println("recieving file"); // and also start the socketserver to recieve the file
             recieveFile(message);
@@ -211,7 +231,15 @@ public class chatRoom {
             System.out.println(message);
             return;
         }
+
+
         if(message.contains("@webcamReceive")){ // very similar to file recieve request
+            if (!message.split(" : ")[1].equals(webcamTarget) || initiatedWebcamRequest){
+                chatTextArea.append(message + "\n");
+                chatTextArea.append("you do not have an active send request from this user\n");
+                messageTextField.setText("");
+                return;
+            }
             if(helper.isValidWebcamRecieveRequest(message)) { // we need to add one their ip address
                 chatTextArea.append(message + "\n"); // and set a flag to know who initiated the webcam call
                 initiatedWebcamRequest = false; // flag is used to determine who gets which port number
@@ -227,6 +255,18 @@ public class chatRoom {
             return;
         }
         if(message.contains("@webcamSend")){ // if a client initiates a webcam call
+            if (message.split(" : ")[1].trim().equals(username)){
+                chatTextArea.append(message + "\n");
+                chatTextArea.append("you cannot send a send request to yourself. \n");
+                messageTextField.setText("");
+                return;
+            }
+            if(webcamBusy){
+                chatTextArea.append(message + "\n");
+                chatTextArea.append("your request has not been sent to server as you have an active webcam request. \n");
+                messageTextField.setText("");
+                return;
+            }
             webcamBusy = true; // user is now unavailable for webcam requests
             if(helper.isValidWebcamSendRequest(message)) {
                 chatTextArea.append(message + "\n");
@@ -242,14 +282,26 @@ public class chatRoom {
             return;
         }
         if(message.contains("@sendFile")){
-            fileServiceBusy = true; // user is now unavailable for webcam requests
+            if (message.split(" : ")[1].trim().equals(username)){
+                chatTextArea.append(message + "\n");
+                chatTextArea.append("you cannot send a send request to yourself. \n");
+                messageTextField.setText("");
+                return;
+            }
+            if(fileServiceBusy){
+                chatTextArea.append(message + "\n");
+                chatTextArea.append("your request has not been sent to server as you have an active file request. \n");
+                return;
+            }
             if(message.split(" : ").length == 3){ // if user does not specify to play video or livevideo just send with nooptionsspecified - image is detected automatically
                 message = message + " : NoOptionsSpecified";
             }
             if(!updateFileDetails(message)){
                 chatTextArea.append("File not valid, received message:" + message + "\n");
+                messageTextField.setText("");
                 return; // update file details also checks if file exists. if no, the request will not be sent to the server
             }
+
 
         }
         if (!message.isEmpty()) {
@@ -275,6 +327,7 @@ public class chatRoom {
 
     private void updateWebcamRecieveDetails(String message) {
         String[] messageSplit = message.split(":");
+        System.out.println("updating webcam target as " + messageSplit[1].trim());
         webcamTarget = messageSplit[1].trim(); // stores the name of the client we wish to web call with, not used currently
     }
 
@@ -284,17 +337,21 @@ public class chatRoom {
 
     private boolean updateFileDetails(String message) {
         String[] messages = message.split(" : ");
+        File file = new File(messages[2]);
+        if (!file.exists()){
+            return false;
+        }
+        fileTarget = messages[1].trim();
         filename = messages[2];
         filetype = messages[3];
+        fileServiceBusy = true;
+        isFileReceiver = false;
         System.out.println("file details updated"); // updates the filename and filetype if we recieve a send request for a file
-        File file = new File(filename);
-        return file.exists();
+        return true;
     }
 
     private void recieveFile(String message) throws IOException {
-        String[] messageParts = message.split(" : ");
         String port = "5321"; // change this to modify port used for file recieving (file sender  port would also need updated)
-        // String file = messageParts[2]; //
         Thread t = new Thread(new src.FileReciever(Integer.parseInt(port), filename, filetype));
         t.start(); // this is called when the user enters a filerecieverequest, starts the socketserver
     }
@@ -305,27 +362,75 @@ public class chatRoom {
             String message;
             while ((message = in.readLine()) != null) {
                 final String receivedMessage = message;
+                String[] messageParts = message.split( " : ");
                 System.out.println("recieved: " + message);
+                if(message.contains("@RejectFileRequest")){
+                    if (messageParts[1].trim().equals(fileTarget)){
+                        resetFileRecords();
+                    }else{
+                        System.out.println("received reject file request from user who is not in the active request. odd.");
+                    }
+
+                }
+                if(message.contains("@RejectWebcamRequest")){
+                    if (messageParts[1].trim().equals(webcamTarget)){
+                        resetWebcamRecords();
+                    }
+                    else{
+                        System.out.println(messageParts[1].trim());
+                        System.out.println(webcamTarget);
+                        System.out.println("received reject file request from user who is not in the active request. odd.");
+                    }
+                }
                 if (message.substring(0, 3).equals("//c")) {
                     handleColorChange(message);
-                }else{
-                    if(message.contains("@sendFile")){
+                }
+                if(message.contains("@sendFile")){
+                    if(!fileServiceBusy){
+                        System.out.println("filetarget is met");
                         fileServiceBusy = true; // user has received a request and is now unavailable for file services until services have been concluded or response is rejected
+                        isFileReceiver = true;
                         System.out.println("handling send request");
                         handleIncomingSendRequest(message);
+                    }else{
+                        out.println(username + " : @RejectFileRequest : " + messageParts[0].trim());
+                        continue;
                     }
-                    if(message.contains("@receiveFile")){
+
+                }
+                if(message.contains("@receiveFile")){
+                    if(!messageParts[0].trim().equals(fileTarget)){
+                        out.println(username + " : @RejectFileRequest : " + messageParts[0].trim());
+                        System.out.println("received a file receive request from a user who is not in the active request. odd.");
+                        continue;
+                    }else{
                         handleIncomingRecieveRequest(message);
-                    }if(message.contains("@webcamReceive")){
+                    }
+                }if(message.contains("@webcamReceive")){
+                    if(!messageParts[1].trim().equals(webcamTarget)){
+                        out.println(username + " : @RejectWebcamRequest : " + messageParts[1].trim());
+                        System.out.println("received a webcam receive request from a user who is not in the active request. odd.");
+                        continue;
+                    }else{
                         System.out.println("recieved webcam recieve request, starting webcam");
                         webcamAddress  = message.split(":")[2].trim();
                         startWebcam(webcamAddress);
-                    }if(message.contains("@webcamSend")){
+                    }
+
+                }if(message.contains("@webcamSend")){
+                    if(!webcamBusy){
                         webcamBusy = true; // user has received a request and is now unavailable for webcam until services have been concluded or response is rejected
                         webcamAddress  = message.split(":")[2].trim();
+                        webcamTarget = message.split(":")[1].trim();
+                        initiatedWebcamRequest = false;
+                    }else{
+                        out.println(username + " : @RejectWebcamRequest : " + messageParts[1].trim());
+                        continue;
                     }
-                    SwingUtilities.invokeLater(() -> chatTextArea.append(receivedMessage + "\n"));
+
+
                 }
+                SwingUtilities.invokeLater(() -> chatTextArea.append(receivedMessage + "\n"));
             }
         } catch (IOException e) {
             System.out.println(e.getMessage());
@@ -335,8 +440,9 @@ public class chatRoom {
 
     private void handleIncomingSendRequest(String message) {
         String[] messageParts = message.split(" : ");
-        filename = messageParts[2];
-        filetype = messageParts[3];
+        fileTarget = messageParts[0].trim();
+        filename = messageParts[2].trim();
+        filetype = messageParts[3].trim();
         chatTextArea.append("Debug message: recieved filename as " + filename + "\n");
 
     }
@@ -344,8 +450,8 @@ public class chatRoom {
     private void handleIncomingRecieveRequest(String message) throws IOException {
         System.out.println("starting thread to recieve messages");
         String[] messageParts = message.split(" : ");
-        String address = messageParts[2];
-        String port = messageParts[3];
+        String address = messageParts[2].trim();
+        String port = messageParts[3].trim();
         System.out.println(address);
         System.out.println(port);
         System.out.println(filetype);
@@ -388,6 +494,7 @@ public class chatRoom {
         filename = "";
         filetype = "";
         fileServiceBusy = false;
+        fileTarget = "";
     }
 
     public static void resetWebcamRecords(){
@@ -395,9 +502,6 @@ public class chatRoom {
         webcamAddress = "";
         webcamBusy = false;
     }
-
-
-
 
 }
 

@@ -50,7 +50,7 @@ public class VideoSender {
 
             // Set up the UDP socket for sending the frames
             socket = new DatagramSocket();
-            socket.setSoTimeout(1);
+            socket.setSoTimeout(1); // timeout in one milisecond when we are checking for exit signal coming from receiver
             InetAddress serverAddress = InetAddress.getByName(hostAddress);  // Server IP
 
             // Set up a frame converter for converting frames to images
