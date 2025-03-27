@@ -37,9 +37,6 @@ public class availabilityTest {
         System.out.println(availability);
         System.out.println("should be 1, just the listening thread has availability");
 
-
-
-
     }
 
 
